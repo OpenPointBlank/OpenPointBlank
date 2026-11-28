@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
     Collects local proprietary Client/Dedi SDKs and runtime DLLs into a standalone
-    folder ready to push to your private GitHub repository (OpenPointBlank/pb-sdks-private).
+    folder ready to push to your private GitHub repository (OpenPointBlank/PB-Legacy-SDKs).
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File tools\prepare_private_sdks.ps1 -OutDir ..\pb-sdks-private
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\prepare_private_sdks.ps1 -OutDir ..\PB-Legacy-SDKs
 #>
 param(
-    [string]$OutDir = '..\pb-sdks-private',
+    [string]$OutDir = '..\PB-Legacy-SDKs',
     [string]$DxSdkLibDir = 'C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Lib\x86'
 )
 

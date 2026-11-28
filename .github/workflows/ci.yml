@@ -282,7 +282,7 @@ jobs:
         if: steps.sdk_check.outputs.has_sdk == 'true'
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.PB_SDK_REPO || 'OpenPointBlank/pb-sdks-private' }}
+          repository: ${{ vars.PB_SDK_REPO || 'OpenPointBlank/PB-Legacy-SDKs' }}
           token: ${{ secrets.PB_SDK_TOKEN }}
           path: _private_sdks
 
