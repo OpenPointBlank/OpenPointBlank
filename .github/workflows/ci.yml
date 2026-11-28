@@ -144,6 +144,13 @@ jobs:
           $dirs = @(
             'Common/Library/bin',
             'Common/Library/lib',
+            'Server/i3Server/lib/ReleaseDLL',
+            'Server/i3Server/lib/DebugDLL',
+            'Server/Source/Bin',
+            'Server/Source/Bin/Control',
+            'Server/Source/Bin/SIA',
+            'Server/Source/Bin/Dedi',
+            'Server/Source/Game/Bin',
             'Server/DevBin'
           )
           foreach ($d in $dirs) {
