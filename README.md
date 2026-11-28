@@ -92,7 +92,7 @@ Before opening a pull request, you can check or format your modified C/C++/HLSL 
 
 # 6. Contributing
 
-Contributions are welcome! Please fork the repository, create a feature/fix branch, and open a Pull Request on [GitHub](https://github.com/OpenPointBlank/OpenPointBlank).
+Contributions are welcome! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and our [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) before opening an Issue or Pull Request on [GitHub](https://github.com/OpenPointBlank/OpenPointBlank).
 
 ## 6.1 Bug fixes
 Check the [issue tracker](https://github.com/OpenPointBlank/OpenPointBlank/issues) for open bugs, crash reports, or compatibility issues. Feel free to comment on an issue before working on a fix to avoid duplicate effort.
