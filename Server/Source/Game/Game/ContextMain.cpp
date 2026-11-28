@@ -892,8 +892,8 @@ void CContextMain::_UpdateBoostEvent()
 		if (i3ThreadTimer::LocalTime() < pBonus->m_dt32StartDate) continue;
 		if (USER_EVENT_COUNT <= pBonus->m_ui8LocaleCode) continue;
 
-		m_UserEvent.SetBoostValue(pBonus->m_ui8LocaleCode, (EVENT_BONUS_TYPE)pBonus->m_ui16Type, pBonus->m_ui32SubType,
-		                          pBonus->m_ui32Exp, pBonus->m_ui32Point);
+		m_UserEvent.SetBoostValue(pBonus->m_ui8LocaleCode, (EVENT_BONUS_TYPE)pBonus->m_ui16Type, 0, pBonus->m_ui32Exp,
+		                          pBonus->m_ui32Point);
 	}
 
 	m_UserEvent.MakeChannelBonus();
