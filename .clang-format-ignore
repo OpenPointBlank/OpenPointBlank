@@ -1,0 +1,17 @@
+# Paths excluded from clang-format (third-party / vendor / archived code)
+**/boost/**
+Client/i3/PhysX/**
+Client/i3/DirectX9/**
+Client/i3/FMOD/**
+Client/i3/src/libpng/**
+Client/i3/src/lua/**
+Client/i3/src/zlib/**
+Client/Source/BugTrap/**
+Client/Source/ClientSource/Source/Steam/include/**
+Client/Source/ClientSource/Source/Arario/**
+Client/Source/ClientSource/Source/TwitchTV/include/**
+Client/Source/Themida/**
+Client/Source/LeucoShell/**
+Server/Source/Old/**
+Server/DevBin/**
+Server/i3Server/include/i3Base/itl/**

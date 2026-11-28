@@ -1,0 +1,41 @@
+# EditorConfig for Point Blank (PB_NEW_OK)
+# https://editorconfig.org
+
+root = true
+
+[*]
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# C/C++ and HLSL source files
+# UTF-8 with BOM ensures MSVC (cl.exe) compiles Korean comments cleanly without C4819
+[*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,hlsl}]
+charset = utf-8-bom
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# Visual Studio project / XML / config files
+[*.{sln,vcxproj,filters,props,targets,xml,manifest,config}]
+charset = utf-8
+indent_style = space
+indent_size = 2
+
+# SQL scripts (T-SQL)
+[*.sql]
+charset = utf-8
+indent_style = space
+indent_size = 4
+
+# Scripts & documentation
+[*.{ps1,bat,cmd,json,yml,yaml}]
+charset = utf-8
+indent_style = space
+indent_size = 4
+
+[*.md]
+charset = utf-8
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false

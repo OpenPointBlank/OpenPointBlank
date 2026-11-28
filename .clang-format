@@ -1,0 +1,43 @@
+# clang-format configuration for Point Blank (PB_NEW_OK)
+# Tuned to match existing Allman + tab C++ style while keeping diffs clean.
+
+Language: Cpp
+BasedOnStyle: Microsoft
+
+# Indentation & line length
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 120
+
+# Braces (Allman style matching existing PB codebase)
+BreakBeforeBraces: Allman
+AllowShortBlocksOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+
+# Classes, namespaces, switch/case
+AccessModifierOffset: -4
+IndentCaseLabels: false
+NamespaceIndentation: None
+FixNamespaceComments: false
+
+# Pointers & spacing
+PointerAlignment: Left
+SpaceAfterCStyleCast: false
+SpaceBeforeParens: ControlStatements
+SpacesInParentheses: false
+
+# CRITICAL for legacy Win32 / DirectX9 / pch.h codebases:
+# Never reorder #include statements!
+SortIncludes: Never
+SortUsingDeclarations: Never
+
+# Alignment & preprocessor
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+IndentPPDirectives: None
+ReflowComments: false
+MaxEmptyLinesToKeep: 2

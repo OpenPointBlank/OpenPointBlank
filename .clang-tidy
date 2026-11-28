@@ -1,0 +1,26 @@
+# clang-tidy configuration for Point Blank (PB_NEW_OK)
+# Focused on real bugs (null deref, memory/resource bugs, logic bugs) without
+# noisy modern-C++ style rewrites on 2015 MFC / DirectX9 legacy code.
+
+Checks: >
+  -*,
+  clang-analyzer-core.*,
+  clang-analyzer-cplusplus.NewDelete,
+  clang-analyzer-cplusplus.NewDeleteLeaks,
+  clang-analyzer-deadcode.*,
+  clang-analyzer-nullability.*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-branch-clone,
+  -bugprone-macro-parentheses,
+  -bugprone-reserved-identifier,
+  -bugprone-signed-char-misuse,
+  -bugprone-suspicious-include,
+  -bugprone-unchecked-optional-access,
+  -bugprone-multi-level-implicit-pointer-conversion
+
+WarningsAsErrors: ''
+HeaderFilterRegex: '^(Client/Source/ClientSource|Client/i3/(src|include/i3)|Common|Server/Source/(Cast|Clan|Control|Dedication|Game|Messenger|ShopInvenAgent|Trans|ZLog))'
+FormatStyle: file

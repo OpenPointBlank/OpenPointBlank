@@ -1,0 +1,73 @@
+# Visual Studio / IDE metadata
+.vs/
+*.suo
+*.user
+*.vcxproj.user
+*.ncb
+*.sdf
+*.opensdf
+*.aps
+*.ipch
+*.VC.db
+*.VC.opendb
+
+# C/C++ build intermediates & binaries
+*.d
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+*.so
+*.dylib
+*.dll
+*.mod
+*.smod
+*.lai
+*.la
+*.a
+*.lib
+*.exe
+*.out
+*.app
+*.pdb
+*.ilk
+*.iobj
+*.ipdb
+*.exp
+*.idb
+*.sbr
+*.bsc
+*.cod
+*.tlog
+*.lastbuildstate
+*.recipe
+*.FileListAbsolute.txt
+*.log
+
+# Client build output & intermediate folders (anchored to avoid ignoring boost/preprocessor/debug/)
+Client/i3/bin/
+Client/i3/lib/
+Client/i3/**/Distribute/
+Client/i3/**/Debug/
+Client/i3/**/Release/
+Client/Source/ClientSource/**/Distribute/
+Client/Source/ClientSource/**/Distribute_*/
+Client/Source/ClientSource/**/Debug/
+Client/Source/ClientSource/**/Debug_*/
+Client/Source/ClientSource/**/Debug PB/
+Client/Source/ClientSource/**/Release/
+Common/Library/bin/
+Common/Library/lib/
+
+# Proprietary third-party SDKs (not redistributed; see BUILD.md)
+Client/i3/PhysX/SDKs/
+Client/i3/PhysX/tools/
+
+# Server build output, intermediate & local runtime folders
+Server/Source/**/Debug/
+Server/Source/**/Release/
+Server/i3Server/Project/I3_DX/i3Server/x86/
+Server/i3Server/Project/I3_DX/i3Server/x64/
+Server/DevBin/
