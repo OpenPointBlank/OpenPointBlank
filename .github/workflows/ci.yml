@@ -183,6 +183,15 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
+      - name: Build Garena libeay32MD.lib stub (Win32)
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.Component.MSBuild -property installationPath`) do set VSDIR=%%i
+          call "%VSDIR%\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64 -no_logo
+          cl.exe /nologo /c /Zl /FoServer\Source\ShopInvenAgent\SIA\Garena\libeay32_stub.obj Server\Source\ShopInvenAgent\SIA\Garena\libeay32_stub.c
+          lib.exe /nologo /OUT:Server\Source\ShopInvenAgent\SIA\Garena\libeay32MD.lib Server\Source\ShopInvenAgent\SIA\Garena\libeay32_stub.obj
+          del Server\Source\ShopInvenAgent\SIA\Garena\libeay32_stub.obj
+
       - name: Build non-PhysX Server services (Release)
         shell: pwsh
         run: |
