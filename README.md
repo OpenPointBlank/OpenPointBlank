@@ -6,6 +6,12 @@
 
 <h1 align="center">OpenPointBlank</h1>
 
+<p align="center">
+  <a href="https://github.com/OpenPointBlank/OpenPointBlank/actions/workflows/ci.yml">
+    <img src="https://github.com/OpenPointBlank/OpenPointBlank/actions/workflows/ci.yml/badge.svg" alt="CI Status"/>
+  </a>
+</p>
+
 <h3 align="center">An open-source re-implementation and preservation effort for Point Blank (Video Game by Zepetto).</h3>
 
 ---

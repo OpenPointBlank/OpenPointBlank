@@ -1,0 +1,194 @@
+name: CI
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      run_server_build:
+        description: 'Run Windows MSVC Server build job'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  encoding-and-hygiene:
+    name: Encoding & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run hygiene & encoding checks
+        run: python3 tools/ci_check_hygiene.py
+
+  format-check:
+    name: Format Check (clang-format)
+    runs-on: ubuntu-latest
+    # Advisory while contributors may use different LLVM versions (Ubuntu vs VS 2022/2026)
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install clang-format
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang-format
+
+      - name: Check changed C/C++/HLSL files
+        shell: bash
+        run: |
+          clang-format --version
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_REF="origin/${{ github.base_ref }}"
+            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" || true
+            CHANGED=$(git diff --name-only --diff-filter=ACMR "$BASE_REF...HEAD" || true)
+          else
+            CHANGED=$(git diff-tree --no-commit-id --name-only --diff-filter=ACMR -r HEAD || true)
+          fi
+
+          FILES=()
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            [ ! -f "$f" ] && continue
+            case "${f,,}" in
+              *.c|*.cc|*.cpp|*.cxx|*.h|*.hh|*.hpp|*.hxx|*.inl|*.hlsl)
+                FILES+=("$f")
+                ;;
+            esac
+          done <<< "$CHANGED"
+
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "No changed C/C++/HLSL files to check."
+            exit 0
+          fi
+
+          echo "Checking ${#FILES[@]} file(s) with clang-format..."
+          FAILED=0
+          for f in "${FILES[@]}"; do
+            if ! clang-format --dry-run --Werror --style=file "$f" 2>/dev/null; then
+              echo "::warning file=$f::File is not formatted according to .clang-format (run tools/format_changed.ps1 -Apply)"
+              FAILED=$((FAILED + 1))
+            fi
+          done
+
+          if [ "$FAILED" -gt 0 ]; then
+            echo "$FAILED file(s) need formatting."
+            exit 1
+          fi
+          echo "All checked files match .clang-format."
+
+  build-server:
+    name: Build Server (Windows MSVC)
+    needs: [encoding-and-hygiene]
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_server_build)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Prepare output directories
+        shell: pwsh
+        run: |
+          $dirs = @(
+            'Common/Library/bin',
+            'Common/Library/lib',
+            'Server/DevBin'
+          )
+          foreach ($d in $dirs) {
+            New-Item -ItemType Directory -Path $d -Force | Out-Null
+          }
+
+      - name: Build S2MO (Release | Win32)
+        shell: pwsh
+        run: |
+          msbuild Server/Source/S2MO/S2MO.sln `
+            /t:Build `
+            /p:Configuration=Release `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=v143 `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+
+      - name: Build i3Server (Release | Win32)
+        shell: pwsh
+        run: |
+          msbuild Server/i3Server/Project/I3_DX/i3Server/i3Server.vcxproj `
+            /t:Build `
+            /p:Configuration=Release `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=v143 `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+
+      - name: Build non-PhysX Server services (Release | Win32)
+        shell: pwsh
+        run: |
+          # DediServer is excluded here because it requires the proprietary NVIDIA PhysX 2.8.1 SDK.
+          $projects = @(
+            'Server/Source/Control/Control/ControlServer.vcxproj',
+            'Server/Source/Cast/Cast/CastServer.vcxproj',
+            'Server/Source/Trans/Trans/TransServer.vcxproj',
+            'Server/Source/ShopInvenAgent/SIA/SIAServer.vcxproj',
+            'Server/Source/Clan/Clan/ClanServer.vcxproj',
+            'Server/Source/Messenger/Messenger/MessengerServer.vcxproj',
+            'Server/Source/Game/Game/GameServer.vcxproj',
+            'Server/Source/ZLog/ZLog/ZLogServer.vcxproj',
+            'Server/Source/ControlTool/ControlTool/ControlTool.vcxproj',
+            'Server/Source/Admin/Pbssctl.vcxproj'
+          )
+          foreach ($proj in $projects) {
+            Write-Host "=== Building $proj ==="
+            msbuild $proj `
+              /t:Build `
+              /p:Configuration=Release `
+              /p:Platform=Win32 `
+              /p:PlatformToolset=v143 `
+              /p:WindowsTargetPlatformVersion=10.0 `
+              /m /v:minimal
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Collect server build artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path _ci_artifacts/Server -Force | Out-Null
+          Get-ChildItem -Path Server/Source -Recurse -Include *.exe,*.dll -File |
+            Where-Object { $_.FullName -match '\\Release\\' } |
+            Copy-Item -Destination _ci_artifacts/Server -Force
+          Get-ChildItem -Path Server/i3Server -Recurse -Include *.dll -File |
+            Where-Object { $_.FullName -match '\\Release\\' } |
+            Copy-Item -Destination _ci_artifacts/Server -Force
+          Get-ChildItem _ci_artifacts/Server
+
+      - name: Upload server artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: openpointblank-server-win32-${{ github.ref_name }}
+          path: _ci_artifacts/Server/
+          retention-days: 14
