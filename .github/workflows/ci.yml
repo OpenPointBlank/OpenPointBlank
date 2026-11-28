@@ -168,39 +168,43 @@ jobs:
             /p:WindowsTargetPlatformVersion=10.0 `
             /m /v:minimal
 
-      - name: Build i3Server (Release | Win32)
+      - name: Build i3Server (Release | Win32 & x64)
         shell: pwsh
         run: |
-          msbuild Server/i3Server/Project/I3_DX/i3Server/i3Server.vcxproj `
-            /t:Build `
-            /p:Configuration=Release `
-            /p:Platform=Win32 `
-            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
-            /p:WindowsTargetPlatformVersion=10.0 `
-            /m /v:minimal
+          foreach ($plat in @('Win32', 'x64')) {
+            Write-Host "=== Building i3Server (Release | $plat) ==="
+            msbuild Server/i3Server/Project/I3_DX/i3Server/i3Server.vcxproj `
+              /t:Build `
+              /p:Configuration=Release `
+              /p:Platform=$plat `
+              /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+              /p:WindowsTargetPlatformVersion=10.0 `
+              /m /v:minimal
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
-      - name: Build non-PhysX Server services (Release | Win32)
+      - name: Build non-PhysX Server services (Release)
         shell: pwsh
         run: |
           # DediServer is excluded here because it requires the proprietary NVIDIA PhysX 2.8.1 SDK.
           $projects = @(
-            'Server/Source/Control/Control/ControlServer.vcxproj',
-            'Server/Source/Cast/Cast/CastServer.vcxproj',
-            'Server/Source/Trans/Trans/TransServer.vcxproj',
-            'Server/Source/ShopInvenAgent/SIA/SIAServer.vcxproj',
-            'Server/Source/Clan/Clan/ClanServer.vcxproj',
-            'Server/Source/Messenger/Messenger/MessengerServer.vcxproj',
-            'Server/Source/Game/Game/GameServer.vcxproj',
-            'Server/Source/ZLog/ZLog/ZLogServer.vcxproj',
-            'Server/Source/ControlTool/ControlTool/ControlTool.vcxproj',
-            'Server/Source/Admin/Pbssctl.vcxproj'
+            @{ Path = 'Server/Source/Control/Control/ControlServer.vcxproj';     Platform = 'Win32' },
+            @{ Path = 'Server/Source/Cast/Cast/CastServer.vcxproj';              Platform = 'Win32' },
+            @{ Path = 'Server/Source/Trans/Trans/TransServer.vcxproj';           Platform = 'x64'   },
+            @{ Path = 'Server/Source/ShopInvenAgent/SIA/SIAServer.vcxproj';      Platform = 'Win32' },
+            @{ Path = 'Server/Source/Clan/Clan/ClanServer.vcxproj';              Platform = 'Win32' },
+            @{ Path = 'Server/Source/Messenger/Messenger/MessengerServer.vcxproj'; Platform = 'Win32' },
+            @{ Path = 'Server/Source/Game/Game/GameServer.vcxproj';              Platform = 'Win32' },
+            @{ Path = 'Server/Source/ZLog/ZLog/ZLogServer.vcxproj';              Platform = 'Win32' },
+            @{ Path = 'Server/Source/ControlTool/ControlTool/ControlTool.vcxproj'; Platform = 'Win32' },
+            @{ Path = 'Server/Source/Admin/Pbssctl.vcxproj';                     Platform = 'Win32' }
           )
-          foreach ($proj in $projects) {
-            Write-Host "=== Building $proj ==="
-            msbuild $proj `
+          foreach ($item in $projects) {
+            Write-Host "=== Building $($item.Path) (Release | $($item.Platform)) ==="
+            msbuild $item.Path `
               /t:Build `
               /p:Configuration=Release `
-              /p:Platform=Win32 `
+              /p:Platform=$($item.Platform) `
               /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
               /p:WindowsTargetPlatformVersion=10.0 `
               /m /v:minimal
@@ -214,8 +218,7 @@ jobs:
           Get-ChildItem -Path Server/Source -Recurse -Include *.exe,*.dll -File |
             Where-Object { $_.FullName -match '\\Release\\' } |
             Copy-Item -Destination _ci_artifacts/Server -Force
-          Get-ChildItem -Path Server/i3Server -Recurse -Include *.dll -File |
-            Where-Object { $_.FullName -match '\\Release\\' } |
+          Get-ChildItem -Path Server/i3Server/lib/ReleaseDLL -Include *.dll -File -ErrorAction SilentlyContinue |
             Copy-Item -Destination _ci_artifacts/Server -Force
           Get-ChildItem _ci_artifacts/Server
 
