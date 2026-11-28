@@ -112,6 +112,32 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Detect MSVC PlatformToolset with ATL/MFC
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -products * -requires Microsoft.Component.MSBuild -property installationPath -latest
+          Write-Host "Visual Studio path: $vsPath"
+          $msvcRoot = Join-Path $vsPath 'VC\Tools\MSVC'
+          $toolset = $null
+          if (Test-Path $msvcRoot) {
+            $versions = Get-ChildItem -Path $msvcRoot -Directory | Sort-Object Name -Descending
+            foreach ($v in $versions) {
+              $atl = Join-Path $v.FullName 'atlmfc\include\ATLComTime.h'
+              Write-Host "  MSVC $($v.Name): ATL/MFC=$(Test-Path $atl)"
+              if (-not $toolset -and (Test-Path $atl)) {
+                if ($v.Name -like '14.5*') { $toolset = 'v145' }
+                elseif ($v.Name -like '14.4*' -or $v.Name -like '14.3*') { $toolset = 'v143' }
+                elseif ($v.Name -like '14.2*') { $toolset = 'v142' }
+              }
+            }
+          }
+          if (-not $toolset) {
+            $toolset = if ($vsPath -match '\\18\\') { 'v145' } else { 'v143' }
+          }
+          Write-Host "Selected PlatformToolset: $toolset"
+          "PLATFORM_TOOLSET=$toolset" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Prepare output directories
         shell: pwsh
         run: |
@@ -131,7 +157,7 @@ jobs:
             /t:Build `
             /p:Configuration=Release `
             /p:Platform=Win32 `
-            /p:PlatformToolset=v143 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
             /p:WindowsTargetPlatformVersion=10.0 `
             /m /v:minimal
 
@@ -142,7 +168,7 @@ jobs:
             /t:Build `
             /p:Configuration=Release `
             /p:Platform=Win32 `
-            /p:PlatformToolset=v143 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
             /p:WindowsTargetPlatformVersion=10.0 `
             /m /v:minimal
 
@@ -168,7 +194,7 @@ jobs:
               /t:Build `
               /p:Configuration=Release `
               /p:Platform=Win32 `
-              /p:PlatformToolset=v143 `
+              /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
               /p:WindowsTargetPlatformVersion=10.0 `
               /m /v:minimal
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
