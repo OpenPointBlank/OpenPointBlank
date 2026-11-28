@@ -1,0 +1,35 @@
+OpenPointBlank - Educational & Non-Commercial Notice
+====================================================
+
+1. Original Game & Engine Rights
+   Point Blank, the i3Engine, and all related original source code, names,
+   and trademarks remain the sole intellectual property and copyright of
+   Zepetto Co. This project does not claim ownership over any original
+   Zepetto code, nor does it grant any commercial or redistribution rights
+   to proprietary materials.
+
+2. Third-Party Libraries
+   Third-party libraries included in this repository (such as Boost, zlib,
+   libpng, Lua, Ogg Vorbis, BugTrap, and others) remain subject to their
+   respective original licenses and copyright notices.
+
+3. OpenPointBlank Modifications & Tooling
+   Original patches, build configurations, scripts, SQL compatibility fixes,
+   and documentation created by Yulius Ardian and OpenPointBlank contributors
+   are shared strictly for non-commercial educational, learning, research,
+   and historical preservation purposes.
+
+   Commercial use, sale, or monetization of this codebase or any derivative
+   server/client built from it is not permitted.
+
+4. No Warranty
+   All files in this repository are provided "AS IS", without warranty of
+   any kind, express or implied. In no event shall the contributors be
+   liable for any claim, damages, or other liability arising from the use
+   of this repository.
+
+5. Rights Holder Contact
+   This is an unofficial, non-commercial tribute and learning project. No
+   copyright infringement is intended. If you are a rights holder with any
+   concerns, please contact the repository maintainer and your request will
+   be respected promptly.
