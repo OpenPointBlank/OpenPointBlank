@@ -220,20 +220,15 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Collect server build artifacts
+      - name: Package server release (DevBin localhost layout)
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path _ci_artifacts/Server -Force | Out-Null
-          Get-ChildItem -Path Server/Source -Recurse -Include *.exe,*.dll -File |
-            Where-Object { $_.FullName -match '\\Release\\' } |
-            Copy-Item -Destination _ci_artifacts/Server -Force
-          Get-ChildItem -Path Server/i3Server/lib/ReleaseDLL -Include *.dll -File -ErrorAction SilentlyContinue |
-            Copy-Item -Destination _ci_artifacts/Server -Force
-          Get-ChildItem _ci_artifacts/Server
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_server_release.ps1 -OutDir _ci_artifacts\Server
 
       - name: Upload server artifacts
         uses: actions/upload-artifact@v4
         with:
           name: openpointblank-server-win32-${{ github.ref_name }}
           path: _ci_artifacts/Server/
+          include-hidden-files: true
           retention-days: 14

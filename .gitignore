@@ -71,3 +71,4 @@ Server/Source/**/Release/
 Server/i3Server/Project/I3_DX/i3Server/x86/
 Server/i3Server/Project/I3_DX/i3Server/x64/
 Server/DevBin/
+_ci_artifacts/
