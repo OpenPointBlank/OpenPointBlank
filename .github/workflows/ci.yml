@@ -14,6 +14,26 @@ on:
         required: false
         type: boolean
         default: true
+      run_client_build:
+        description: 'Run Windows MSVC Client build job (requires PB_SDK_TOKEN secret)'
+        required: false
+        type: boolean
+        default: true
+      client_locale:
+        description: 'Client Distribute locale configuration'
+        required: false
+        type: choice
+        default: Indonesia
+        options:
+          - Indonesia
+          - English
+          - Korea
+          - Russia
+          - Brazil
+          - Thai
+          - Turkey
+          - Philippines
+          - Taiwan
 
 permissions:
   contents: read
@@ -231,4 +251,179 @@ jobs:
           name: openpointblank-server-win32-${{ github.ref_name }}
           path: _ci_artifacts/Server/
           include-hidden-files: true
+          retention-days: 14
+
+  build-client:
+    name: Build Client (Windows MSVC)
+    needs: [encoding-and-hygiene]
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_client_build)
+    runs-on: windows-latest
+    steps:
+      - name: Check if private SDK secret is configured
+        id: sdk_check
+        shell: pwsh
+        env:
+          PB_SDK_TOKEN: ${{ secrets.PB_SDK_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PB_SDK_TOKEN)) {
+            Write-Host "::notice::PB_SDK_TOKEN secret is not configured; skipping private-SDK Client build."
+            "has_sdk=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            "has_sdk=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          }
+
+      - name: Checkout OpenPointBlank repository
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        uses: actions/checkout@v4
+
+      - name: Checkout private SDK bundle
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PB_SDK_REPO || 'OpenPointBlank/pb-sdks-private' }}
+          token: ${{ secrets.PB_SDK_TOKEN }}
+          path: _private_sdks
+
+      - name: Overlay private SDKs (PhysX 2.8.1, DirectX 9 libs, FMOD Ex)
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        run: |
+          $pairs = @(
+            @{ Src = '_private_sdks\Client\i3\PhysX\SDKs';          Dst = 'Client\i3\PhysX\SDKs' },
+            @{ Src = '_private_sdks\Client\i3\PhysX\tools';         Dst = 'Client\i3\PhysX\tools' },
+            @{ Src = '_private_sdks\Client\i3\DirectX9\Lib\X86';    Dst = 'Client\i3\DirectX9\Lib\X86' },
+            @{ Src = '_private_sdks\Client\i3\FMOD\api\lib';        Dst = 'Client\i3\FMOD\api\lib' }
+          )
+          foreach ($pair in $pairs) {
+            if (Test-Path -LiteralPath $pair.Src) {
+              New-Item -ItemType Directory -Path $pair.Dst -Force | Out-Null
+              Copy-Item -Path (Join-Path $pair.Src '*') -Destination $pair.Dst -Recurse -Force
+              Write-Host "Restored $($pair.Dst)"
+            } else {
+              Write-Host "::warning::Optional SDK folder not found in private repo: $($pair.Src)"
+            }
+          }
+          $dxDir = (Resolve-Path 'Client\i3\DirectX9').Path + '\'
+          $physxDir = (Resolve-Path 'Client\i3\PhysX').Path
+          "DXSDK_DIR=$dxDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PHYSX_SDK_ROOT=$physxDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Setup MSBuild
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Detect MSVC PlatformToolset with ATL/MFC
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -products * -requires Microsoft.Component.MSBuild -property installationPath -latest
+          $msvcRoot = Join-Path $vsPath 'VC\Tools\MSVC'
+          $toolset = $null
+          if (Test-Path $msvcRoot) {
+            foreach ($v in (Get-ChildItem -Path $msvcRoot -Directory | Sort-Object Name -Descending)) {
+              if (Test-Path (Join-Path $v.FullName 'atlmfc\include\ATLComTime.h')) {
+                if ($v.Name -like '14.5*') { $toolset = 'v145' }
+                elseif ($v.Name -like '14.4*' -or $v.Name -like '14.3*') { $toolset = 'v143' }
+                elseif ($v.Name -like '14.2*') { $toolset = 'v142' }
+                if ($toolset) { break }
+              }
+            }
+          }
+          if (-not $toolset) { $toolset = if ($vsPath -match '\\18\\') { 'v145' } else { 'v143' } }
+          Write-Host "Selected PlatformToolset: $toolset"
+          "PLATFORM_TOOLSET=$toolset" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Prepare Client output directories
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        run: |
+          $dirs = @(
+            'Client/i3/bin',
+            'Client/i3/lib/DirectX/DistributeDLL',
+            'Client/i3/lib/DirectX/DebugDLL',
+            'Client/Source/ClientSource/lib',
+            'Common/Library/bin',
+            'Common/Library/lib'
+          )
+          foreach ($d in $dirs) {
+            New-Item -ItemType Directory -Path $d -Force | Out-Null
+          }
+
+      - name: Build BugTrap (Release | Win32)
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        run: |
+          msbuild Client/Source/BugTrap/source/Client/BugTrap.vs2015.vcxproj `
+            /t:Build `
+            /p:Configuration=Release `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $btLib = Get-ChildItem -Path Client/Source/BugTrap -Recurse -Filter 'BugTrap.lib' -File | Where-Object { $_.FullName -notmatch 'x64' } | Select-Object -First 1
+          $btDll = Get-ChildItem -Path Client/Source/BugTrap -Recurse -Filter 'BugTrap.dll' -File | Where-Object { $_.FullName -notmatch 'x64' } | Select-Object -First 1
+          if ($btLib) { Copy-Item -LiteralPath $btLib.FullName -Destination 'Client/Source/ClientSource/lib/' -Force }
+          if ($btDll) { Copy-Item -LiteralPath $btDll.FullName -Destination 'Client/i3/bin/' -Force }
+
+      - name: Build S2MO (Release | Win32)
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        run: |
+          msbuild Server/Source/S2MO/S2MO.sln `
+            /t:Build `
+            /p:Configuration=Release `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+
+      - name: Build i3Engine (Distribute | Win32)
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        run: |
+          msbuild Client/i3/Project/I3_DX/I3_DX.sln `
+            /t:Build `
+            /p:Configuration=Distribute `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+
+      - name: Build PointBlank Client (Distribute | Win32)
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        env:
+          CLIENT_LOCALE: ${{ inputs.client_locale || 'Indonesia' }}
+        run: |
+          $cfg = "Distribute_$($env:CLIENT_LOCALE)"
+          Write-Host "=== Building ClientSource.sln ($cfg | Win32) ==="
+          msbuild Client/Source/ClientSource/ClientSource.sln `
+            /t:Build `
+            /p:Configuration=$cfg `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+
+      - name: Package client release artifact
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        env:
+          CLIENT_LOCALE: ${{ inputs.client_locale || 'Indonesia' }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_client_release.ps1 `
+            -Locale $env:CLIENT_LOCALE `
+            -OutDir _ci_artifacts\Client `
+            -RuntimeDllDir _private_sdks\runtime
+
+      - name: Upload client artifacts
+        if: steps.sdk_check.outputs.has_sdk == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: openpointblank-client-${{ inputs.client_locale || 'Indonesia' }}-win32-${{ github.ref_name }}
+          path: _ci_artifacts/Client/
           retention-days: 14
