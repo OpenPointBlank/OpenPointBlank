@@ -291,10 +291,13 @@ jobs:
         shell: pwsh
         run: |
           $pairs = @(
-            @{ Src = '_private_sdks\Client\i3\PhysX\SDKs';          Dst = 'Client\i3\PhysX\SDKs' },
-            @{ Src = '_private_sdks\Client\i3\PhysX\tools';         Dst = 'Client\i3\PhysX\tools' },
-            @{ Src = '_private_sdks\Client\i3\DirectX9\Lib\X86';    Dst = 'Client\i3\DirectX9\Lib\X86' },
-            @{ Src = '_private_sdks\Client\i3\FMOD\api\lib';        Dst = 'Client\i3\FMOD\api\lib' }
+            @{ Src = '_private_sdks\Client\i3\PhysX\SDKs';                Dst = 'Client\i3\PhysX\SDKs' },
+            @{ Src = '_private_sdks\Client\i3\PhysX\tools';               Dst = 'Client\i3\PhysX\tools' },
+            @{ Src = '_private_sdks\Client\i3\DirectX9\Lib\X86';          Dst = 'Client\i3\DirectX9\Lib\X86' },
+            @{ Src = '_private_sdks\Client\i3\FMOD\api\lib';              Dst = 'Client\i3\FMOD\api\lib' },
+            @{ Src = '_private_sdks\Client\i3\Crypto\openssl\lib';        Dst = 'Client\i3\Crypto\openssl\lib' },
+            @{ Src = '_private_sdks\Client\i3\Project\I3_DX\libpng\zlib'; Dst = 'Client\i3\Project\I3_DX\libpng\zlib' },
+            @{ Src = '_private_sdks\Client\i3\src\libpng\zlib';           Dst = 'Client\i3\src\libpng\zlib' }
           )
           foreach ($pair in $pairs) {
             if (Test-Path -LiteralPath $pair.Src) {

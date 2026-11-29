@@ -30,9 +30,12 @@ function Copy-Tree([string]$srcAbs, [string]$dstRel) {
 }
 
 Write-Host "Collecting proprietary SDKs into: $dest"
-Copy-Tree (Join-Path $repoRoot 'Client\i3\PhysX\SDKs')       'Client\i3\PhysX\SDKs'
-Copy-Tree (Join-Path $repoRoot 'Client\i3\PhysX\tools')      'Client\i3\PhysX\tools'
-Copy-Tree (Join-Path $repoRoot 'Client\i3\DirectX9\Lib\X86') 'Client\i3\DirectX9\Lib\X86'
+Copy-Tree (Join-Path $repoRoot 'Client\i3\PhysX\SDKs')               'Client\i3\PhysX\SDKs'
+Copy-Tree (Join-Path $repoRoot 'Client\i3\PhysX\tools')              'Client\i3\PhysX\tools'
+Copy-Tree (Join-Path $repoRoot 'Client\i3\DirectX9\Lib\X86')         'Client\i3\DirectX9\Lib\X86'
+Copy-Tree (Join-Path $repoRoot 'Client\i3\Crypto\openssl\lib')       'Client\i3\Crypto\openssl\lib'
+Copy-Tree (Join-Path $repoRoot 'Client\i3\Project\I3_DX\libpng\zlib') 'Client\i3\Project\I3_DX\libpng\zlib'
+Copy-Tree (Join-Path $repoRoot 'Client\i3\src\libpng\zlib')          'Client\i3\src\libpng\zlib'
 
 if (Test-Path -LiteralPath $DxSdkLibDir) {
     $dxDst = Join-Path $dest 'Client\i3\DirectX9\Lib\X86'
@@ -56,6 +59,7 @@ $rtDst = Join-Path $dest 'runtime'
 New-Item -ItemType Directory -Path $rtDst -Force | Out-Null
 $rtCandidates = @(
     (Join-Path $repoRoot 'Client\i3\bin\fmodex.dll'),
+    (Join-Path $repoRoot 'Client\i3\bin\zlib1.dll'),
     (Join-Path $repoRoot 'Server\DevBin\Dedi\PhysXCore.dll'),
     (Join-Path $repoRoot 'Server\DevBin\Dedi\PhysXLoader.dll'),
     (Join-Path $repoRoot 'Server\DevBin\Dedi\PhysXCooking.dll'),
