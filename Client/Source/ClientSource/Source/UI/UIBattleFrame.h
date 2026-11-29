@@ -15,7 +15,7 @@
 class UIBattlePopupBase;
 class UIHUDBase;
 
-template <> struct is_tinst_manual<UIBattleFrame> : std::tr1::true_type
+template <> struct is_tinst_manual<UIBattleFrame> : std::true_type
 {
 };
 

@@ -52,6 +52,8 @@ Client/i3/lib/
 Client/i3/**/Distribute/
 Client/i3/**/Debug/
 Client/i3/**/Release/
+!Client/i3/include/**/debug/
+!Client/i3/include/**/debug/**
 Client/Source/ClientSource/**/Distribute/
 Client/Source/ClientSource/**/Distribute_*/
 Client/Source/ClientSource/**/Debug/

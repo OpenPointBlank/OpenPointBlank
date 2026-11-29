@@ -162,7 +162,7 @@ struct ROUND_RESULT_INFO
 
 //스테이지 점프 후에도 삭제 되지 않음.
 //제압 미션이 끝낫을 경우 삭제.
-template <> struct is_tinst_manual<struct domi_state_info> : std::tr1::true_type
+template <> struct is_tinst_manual<struct domi_state_info> : std::true_type
 {
 };
 struct domi_state_info

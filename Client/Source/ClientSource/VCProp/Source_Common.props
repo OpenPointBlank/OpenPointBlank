@@ -11,7 +11,9 @@
       <PreprocessorDefinitions>WIN32;_WINDOWS;I3_WINDOWS;I3G_DX;I3_COMPILER_VC;I3_DLL;BUG_TRAP;USE_LOCALE_UI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <PrecompiledHeader>Use</PrecompiledHeader>
-      <AdditionalOptions>-Zm360 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ProcessorNumber>4</ProcessorNumber>
+      <AdditionalOptions>-Zm360 /Wv:18 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup />

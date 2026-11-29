@@ -20,7 +20,7 @@ class CHUD_CountDown;
 class CHUD_Help;
 
 class CHud;
-template <> struct is_tinst_manual<CHud> : std::tr1::true_type
+template <> struct is_tinst_manual<CHud> : std::true_type
 {
 };
 

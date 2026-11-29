@@ -37,7 +37,7 @@ enum REVENGE_TYPE
 };
 
 #include "tinst.h"
-template <> struct is_tinst_manual<class CRevengeManager> : std::tr1::true_type
+template <> struct is_tinst_manual<class CRevengeManager> : std::true_type
 {
 };
 

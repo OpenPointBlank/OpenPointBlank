@@ -26,7 +26,7 @@ enum CAMERA_TYPE
 	CAMERA_TYPE_COUNT,
 };
 
-template <> struct is_tinst_manual<class CGameCameraManager> : std::tr1::true_type
+template <> struct is_tinst_manual<class CGameCameraManager> : std::true_type
 {
 };
 

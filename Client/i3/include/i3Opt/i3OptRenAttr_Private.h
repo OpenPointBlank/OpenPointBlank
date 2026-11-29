@@ -282,9 +282,9 @@ template <class TItem, class TOut, class TIn> static void CollectLeafAnalyzedIte
 	}
 }
 
-template <class Type> struct LargeDepthNodeCompareLess : public std::binary_function<Type, Type, bool>
+template <class Type> struct LargeDepthNodeCompareLess
 {
-	bool operator()(Type& left, Type& right) { return left->GetNodeDepth() < right->GetNodeDepth(); }
+	bool operator()(const Type& left, const Type& right) const { return left->GetNodeDepth() < right->GetNodeDepth(); }
 };
 
 
@@ -619,7 +619,7 @@ template <class TOutMap> static void RecursiveCheckUpperNodeRef(TOutMap& out, i3
 		{
 			INT32 v = 0;
 			TOutMap::value_type val(parent, v);
-			TOutMap::_Pairib rst = out.insert(val);
+			auto rst = out.insert(val);
 			x = rst.first;
 		}
 

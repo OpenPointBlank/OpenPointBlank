@@ -15,6 +15,7 @@
 
 #include "i3Base/string/ext/make_unix_path.h"
 #include "i3Base/string/compare/generic_is_iless.h"
+#include "i3Base/string/compare/generic_is_niequal.h"
 
 #include "i3VTFileFormatController_New.h"
 #include "i3VTFileFormatController_New_Tool.h"
@@ -160,7 +161,7 @@ bool LoadRefTextureInfoImp(i3VTFileFormatController* pController)
 		NetworkDump_Malloc(pInfo, sizeof(I3VT_TEXINFO), __FILE__, __LINE__);
 
 		I3VT_TEXINFO_FILE
-		    fileInfo; // 실제 리소스텍스쳐파일 이름과 너비 높이가 들어감..그외에 버추얼텍스쳐상에서의 픽셀수준 x,y위치도 들어가게된당.
+		fileInfo; // 실제 리소스텍스쳐파일 이름과 너비 높이가 들어감..그외에 버추얼텍스쳐상에서의 픽셀수준 x,y위치도 들어가게된당.
 
 		if (file.Read(&fileInfo, sizeof(fileInfo)) == STREAM_ERR)
 		{

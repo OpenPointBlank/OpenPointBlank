@@ -72,6 +72,9 @@ static I3_TERRAIN_MATERIAL s_TerrainMtlTable[] = {
     {0.0f, 0.0f, 0.0f},    //I3_TERRAIN_NONE,
 };
 
+static ControllerManagerAllocator s_CCTFallbackAllocator;
+NxUserAllocator* CCTAllocator::mAllocator = &s_CCTFallbackAllocator;
+
 static ControllerManager* s_pCtrlManager = nullptr;
 static NxScene* s_pNxScene;
 

@@ -11,7 +11,7 @@ public:
 	UserSkillLvRecoder();
 	~UserSkillLvRecoder();
 
-	void  SetLevel(INT32 userIdx, USER_SKILL type, INT32 lv);
+	void SetLevel(INT32 userIdx, USER_SKILL type, INT32 lv);
 	INT32 GetLevel(INT32 userIdx, USER_SKILL type) const;
 
 private:
@@ -19,7 +19,7 @@ private:
 	{
 	public:
 		CurrentLevels() { ::memset(&levels, 0, sizeof(levels)); }
-		void  SetValue(USER_SKILL type, INT32 lv);
+		void SetValue(USER_SKILL type, INT32 lv);
 		INT32 GetValue(USER_SKILL type) const;
 
 	private:
@@ -32,7 +32,9 @@ private:
 	UserSkillLvRecoder& operator=(const UserSkillLvRecoder& src);
 };
 
-template<> struct is_tinst_manual<class DomiUserSkillMgr> : std::tr1::true_type {};
+template <> struct is_tinst_manual<class DomiUserSkillMgr> : std::true_type
+{
+};
 class DomiUserSkillMgr
 {
 public:
@@ -46,7 +48,7 @@ public:
 	void ApplyDirect(INT32 customerIdx, USER_SKILL type, INT32 lv);
 	void ApplyAtRespawn(INT32 customerIdx);
 
-	void  SetLevel(INT32 customerIdx, USER_SKILL type, INT32 lv);
+	void SetLevel(INT32 customerIdx, USER_SKILL type, INT32 lv);
 	INT32 GetLevel(INT32 customerIdx, USER_SKILL type) const;
 
 private:

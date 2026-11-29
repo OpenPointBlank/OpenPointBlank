@@ -31,7 +31,7 @@ CBinFileVersionInfo CBinFileVersionInfo::GetVersionInfo(const tstring& fileName)
 
 	// 버퍼할당
 	BYTE* version = new BYTE[infoSize];
-	std::tr1::shared_ptr<BYTE> bufferPtr(version, array_deleter<BYTE>());
+	std::shared_ptr<BYTE> bufferPtr(version, array_deleter<BYTE>());
 
 	if (version == NULL) throw std::exception("Memory allocation failed!");
 

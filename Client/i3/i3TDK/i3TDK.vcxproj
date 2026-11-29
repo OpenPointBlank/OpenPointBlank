@@ -79,8 +79,8 @@
       <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Link>
-      <AdditionalDependencies>MFC140d.lib;i3BaseDx.lib;i3MathDx.lib;i3GfxDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3OptDx.lib;i3FrameworkDx.lib;i3SoundDx.lib;PhysXLoader.2.8.1.lib;nxuStream2.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>../PhysX\bin\win32\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>MFC140d.lib;i3BaseDx.lib;i3MathDx.lib;i3GfxDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3OptDx.lib;i3FrameworkDx.lib;i3SoundDx.lib;PhysXLoader.lib;nxuStream2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>../PhysX\SDKs\lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <ModuleDefinitionFile />
     </Link>
@@ -97,7 +97,6 @@ copy "$(OutDir)$(TargetName).dll" "..\lib\DirectX\DebugDLL\"</Command>
     </Midl>
     <ClCompile>
       <AdditionalOptions>/MP
-24 
 /D "_BIND_TO_CURRENT_MFC_VERSION=1"
 /D "_BIND_TO_CURRENT_CRT_VERSION=1"
 /Zm400 %(AdditionalOptions)</AdditionalOptions>
@@ -110,8 +109,8 @@ copy "$(OutDir)$(TargetName).dll" "..\lib\DirectX\DebugDLL\"</Command>
       <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Link>
-      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3GfxDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3OptDx.lib;i3FrameworkDx.lib;i3SoundDx.lib;PhysXLoader.2.8.1.lib;nxuStream2.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>../PhysX\bin\win32\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3GfxDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3OptDx.lib;i3FrameworkDx.lib;i3SoundDx.lib;PhysXLoader.lib;nxuStream2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>../PhysX\SDKs\lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmtd.lib;libcmt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <ModuleDefinitionFile />
       <MapFileName>

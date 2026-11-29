@@ -5,6 +5,7 @@
 
 #include "i3Base/string/ext/change_file_ext.h"
 #include "i3Base/string/ext/extract_filename.h"
+#include "i3Base/string/ext/extract_directoryname.h"
 #include "i3Base/string/ext/extract_fileext.h"
 #include "i3Base/string/ext/make_relative_path.h"
 #include "i3Base/string/ext/remove_end_slash.h"

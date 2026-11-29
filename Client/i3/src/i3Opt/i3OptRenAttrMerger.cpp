@@ -98,10 +98,7 @@ struct i3RenAttrMergeInfoGen
 
 		struct Hasher //: public std::tr1::hash<InfoGrpKey>
 		{
-			size_t operator()(const InfoGrpKey& key) const
-			{
-				return std::tr1::hash<size_t>()((size_t)(key.m_key->m_key));
-			}
+			size_t operator()(const InfoGrpKey& key) const { return std::hash<size_t>()((size_t)(key.m_key->m_key)); }
 		};
 
 		struct Pred //: public std::equal_to<InfoGrpKey>
@@ -177,7 +174,7 @@ template <class TMMapIn, class TOper> static void MMapOperator(TMMapIn& in, TOpe
 {
 	for (TMMapIn::iterator xIter = in.begin(); xIter != in.end(); xIter = in.upper_bound((*xIter).first))
 	{
-		TMMapIn::_Pairii rangeIter = in.equal_range((*xIter).first);
+		auto rangeIter = in.equal_range((*xIter).first);
 		for (TMMapIn::iterator itemIter = rangeIter.first; itemIter != rangeIter.second; itemIter++)
 		{
 			oper((*itemIter).first, (*itemIter).second);
@@ -506,7 +503,7 @@ struct RenAttrRowBuilder
 		{
 			i3RenAttrMergeInfoGen::AttrRowMap::value_type val(owner, i3RenAttrMergeInfoGen::InfoVec());
 
-			i3RenAttrMergeInfoGen::AttrRowMap::_Pairib rst = m_out.insert(val);
+			auto rst = m_out.insert(val);
 			x = rst.first;
 		}
 
@@ -725,7 +722,7 @@ struct GenerateNewAttrSetOrder
 		{
 			if (m_dupp.count((*x).first) > 1)
 			{
-				AttrSetDuppMMap::_Pairii rangeIterPair = m_dupp.equal_range((*x).first);
+				auto rangeIterPair = m_dupp.equal_range((*x).first);
 				for (AttrSetDuppMMap::iterator rangeIter = rangeIterPair.first; rangeIter != rangeIterPair.second;
 				     rangeIter++)
 				{

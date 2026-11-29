@@ -12,8 +12,9 @@
 #include "i3TextureDX.h"
 
 #include "i3Base/string/compare/generic_compare.h"
+#include "i3Base/string/ext/extract_fileext.h"
 
-I3_CLASS_INSTANCE( i3RenderTarget);
+I3_CLASS_INSTANCE(i3RenderTarget);
 
 i3RenderTarget::i3RenderTarget(void)
 {
@@ -25,20 +26,20 @@ i3RenderTarget::~i3RenderTarget(void)
 	I3_SAFE_RELEASE(m_pColorTex);
 	I3_SAFE_RELEASE(m_pDepthTex);
 
-	if( m_pColorSurface != nullptr)
+	if (m_pColorSurface != nullptr)
 	{
 		m_pColorSurface->Release();
 		m_pColorSurface = nullptr;
 	}
 
-	if( m_pDepthSurface != nullptr)
+	if (m_pDepthSurface != nullptr)
 	{
 		m_pDepthSurface->Release();
 		m_pDepthSurface = nullptr;
 	}
 }
 
-bool i3RenderTarget::Create( UINT32 width, UINT32 height, I3G_IMAGE_FORMAT Format, char * ppName, bool isVolatile)
+bool i3RenderTarget::Create(UINT32 width, UINT32 height, I3G_IMAGE_FORMAT Format, char* ppName, bool isVolatile)
 {
 	m_Width = width;
 	m_Height = height;
@@ -52,7 +53,7 @@ bool i3RenderTarget::Create( UINT32 width, UINT32 height, I3G_IMAGE_FORMAT Forma
 
 	m_ResType = GetType();
 
-	if(ppName != nullptr)
+	if (ppName != nullptr)
 	{
 		SetName(ppName);
 	}
@@ -62,7 +63,7 @@ bool i3RenderTarget::Create( UINT32 width, UINT32 height, I3G_IMAGE_FORMAT Forma
 	return true;
 }
 
-bool i3RenderTarget::Bind( IDirect3DSurface9 * pColor, IDirect3DSurface9 * pDepth)
+bool i3RenderTarget::Bind(IDirect3DSurface9* pColor, IDirect3DSurface9* pDepth)
 {
 	I3ASSERT(m_bTextureCreated != true);
 
@@ -72,39 +73,39 @@ bool i3RenderTarget::Bind( IDirect3DSurface9 * pColor, IDirect3DSurface9 * pDept
 	m_pColorSurface = pColor;
 	m_pDepthSurface = pDepth;
 
-	if( m_pColorSurface != nullptr)
+	if (m_pColorSurface != nullptr)
 	{
-		Rv = m_pColorSurface->GetDesc( &Desc);
-		#if defined( __I3_DEBUG)
-		if( FAILED( Rv))
+		Rv = m_pColorSurface->GetDesc(&Desc);
+#if defined(__I3_DEBUG)
+		if (FAILED(Rv))
 		{
-			DXTRACE_ERR( "i3RenderTarget::Bind() failed.", Rv);
+			DXTRACE_ERR("i3RenderTarget::Bind() failed.", Rv);
 			return false;
 		}
-		#endif
+#endif
 
 		m_Width = Desc.Width;
 		m_Height = Desc.Height;
-		m_Format = i3DXUT_GetI3ImageFormat( Desc.Format);
+		m_Format = i3DXUT_GetI3ImageFormat(Desc.Format);
 		m_ResType = GetType();
-	
-		I3_SAFE_ADDREF_NODBG( m_pColorSurface);
+
+		I3_SAFE_ADDREF_NODBG(m_pColorSurface);
 	}
 
-	if( m_pDepthSurface != nullptr)
+	if (m_pDepthSurface != nullptr)
 	{
-		I3_SAFE_ADDREF_NODBG( m_pDepthSurface);
+		I3_SAFE_ADDREF_NODBG(m_pDepthSurface);
 
-		Rv = m_pDepthSurface->GetDesc( &Desc);
-		#if defined( __I3_DEBUG)
-		if( FAILED( Rv))
+		Rv = m_pDepthSurface->GetDesc(&Desc);
+#if defined(__I3_DEBUG)
+		if (FAILED(Rv))
 		{
-			DXTRACE_ERR( "i3RenderTarget::Bind() failed.", Rv);
+			DXTRACE_ERR("i3RenderTarget::Bind() failed.", Rv);
 			return false;
 		}
-		#endif
+#endif
 
-		m_DepthFormat = i3DXUT_GetI3ImageFormat( Desc.Format);
+		m_DepthFormat = i3DXUT_GetI3ImageFormat(Desc.Format);
 	}
 
 	m_bTextureCreated = false;
@@ -116,39 +117,39 @@ I3G_RESOURCE_TYPE i3RenderTarget::GetSurfaceType(void)
 	HRESULT Rv;
 	D3DSURFACE_DESC Desc;
 
-	I3ASSERT( m_pColorSurface);
+	I3ASSERT(m_pColorSurface);
 
-	Rv = m_pColorSurface->GetDesc( &Desc);
-	I3ASSERT( !FAILED( Rv));
+	Rv = m_pColorSurface->GetDesc(&Desc);
+	I3ASSERT(!FAILED(Rv));
 
-	return i3DXUT_GetI3ResourceType( Desc.Type);
+	return i3DXUT_GetI3ResourceType(Desc.Type);
 }
 
-void * i3RenderTarget::Lock( I3G_LOCKMETHOD lockMethod)
+void* i3RenderTarget::Lock(I3G_LOCKMETHOD lockMethod)
 {
 	HRESULT Rv;
-	D3DLOCKED_RECT 	lockInfo;
+	D3DLOCKED_RECT lockInfo;
 
-	I3ASSERT( m_pColorSurface);
+	I3ASSERT(m_pColorSurface);
 
-	Rv = m_pColorSurface->LockRect( &lockInfo, nullptr, lockMethod);
-	I3ASSERT( !FAILED( Rv));
+	Rv = m_pColorSurface->LockRect(&lockInfo, nullptr, lockMethod);
+	I3ASSERT(!FAILED(Rv));
 
-	m_Pitch = (UINT32) lockInfo.Pitch;
+	m_Pitch = (UINT32)lockInfo.Pitch;
 
 	return lockInfo.pBits;
 }
 
 void i3RenderTarget::Unlock(void)
 {
-	I3ASSERT( m_pColorSurface);
+	I3ASSERT(m_pColorSurface);
 
 	m_pColorSurface->UnlockRect();
 }
 
 bool i3RenderTarget::Destroy(bool bLostDevice)
 {
-	if(m_bTextureCreated)
+	if (m_bTextureCreated)
 	{
 		I3_SAFE_RELEASE(m_pColorTex);
 		I3_SAFE_RELEASE(m_pDepthTex);
@@ -159,7 +160,7 @@ bool i3RenderTarget::Destroy(bool bLostDevice)
 
 bool i3RenderTarget::isDestroyed()
 {
-	if(m_bTextureCreated)
+	if (m_bTextureCreated)
 	{
 		return (m_pColorTex == nullptr && m_pDepthTex == nullptr);
 	}
@@ -169,10 +170,10 @@ bool i3RenderTarget::isDestroyed()
 	}
 }
 
-bool i3RenderTarget::Revive(i3RenderContext * pCtx)
+bool i3RenderTarget::Revive(i3RenderContext* pCtx)
 {
 	bool isRevived = false;
-	if(m_bTextureCreated)
+	if (m_bTextureCreated)
 	{
 
 		isRevived = Create(m_Width, m_Height, m_Format);
@@ -181,41 +182,41 @@ bool i3RenderTarget::Revive(i3RenderContext * pCtx)
 	return isRevived;
 }
 
-#if defined( I3_DEBUG)
-void i3RenderTarget::OnQueryStat( I3G_RES_STAT * pInfo)
+#if defined(I3_DEBUG)
+void i3RenderTarget::OnQueryStat(I3G_RES_STAT* pInfo)
 {
 	pInfo->m_RTCount++;
 
-	pInfo->m_RTSize += i3Gfx::CalcRasterBufferSize( m_Width, m_Height, 4, m_Format);
-	pInfo->m_RTSize += i3Gfx::CalcRasterBufferSize( m_Width, m_Height, 4, m_DepthFormat);
+	pInfo->m_RTSize += i3Gfx::CalcRasterBufferSize(m_Width, m_Height, 4, m_Format);
+	pInfo->m_RTSize += i3Gfx::CalcRasterBufferSize(m_Width, m_Height, 4, m_DepthFormat);
 }
 
-void i3RenderTarget::SaveDebugImage(char * pszPath)
+void i3RenderTarget::SaveDebugImage(char* pszPath)
 {
-	IDirect3DTexture9 * pTex = (IDirect3DTexture9 *) ((i3TextureDX *)m_pColorTex)->GetDXImage();
+	IDirect3DTexture9* pTex = (IDirect3DTexture9*)((i3TextureDX*)m_pColorTex)->GetDXImage();
 
 	D3DXIMAGE_FILEFORMAT fmt = D3DXIFF_PNG;
 
 	{
-		char  szExt[128];
+		char szExt[128];
 
 		i3::extract_fileext(pszPath, szExt);
 
-		if( i3::generic_compare( szExt, "BMP") == 0)
+		if (i3::generic_compare(szExt, "BMP") == 0)
 			fmt = D3DXIFF_BMP;
-		else if( i3::generic_compare( szExt, "JPG") == 0)
+		else if (i3::generic_compare(szExt, "JPG") == 0)
 			fmt = D3DXIFF_JPG;
-		else if( i3::generic_compare( szExt, "TGA") == 0)
+		else if (i3::generic_compare(szExt, "TGA") == 0)
 			fmt = D3DXIFF_TGA;
-		else if( i3::generic_compare( szExt, "DDS") == 0)
+		else if (i3::generic_compare(szExt, "DDS") == 0)
 			fmt = D3DXIFF_DDS;
-		else if( i3::generic_compare( szExt, "PPM") == 0)
+		else if (i3::generic_compare(szExt, "PPM") == 0)
 			fmt = D3DXIFF_PPM;
-		else if( i3::generic_compare( szExt, "HDR") == 0)
+		else if (i3::generic_compare(szExt, "HDR") == 0)
 			fmt = D3DXIFF_HDR;
 	}
 
-	::D3DXSaveTextureToFile( pszPath, fmt, pTex, NULL);
+	::D3DXSaveTextureToFile(pszPath, fmt, pTex, NULL);
 }
 
 #endif

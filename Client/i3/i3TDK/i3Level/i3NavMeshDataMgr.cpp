@@ -1056,9 +1056,9 @@ bool i3NavMeshDataMgr::CutPolyLine(const POINT& pt, navMeshCuttingInfo& info)
 	{
 		info._type = navMeshCuttingInfo::LINE;
 
-		std::tr1::array<int, 2> selLine;
-		std::tr1::array<int, 2> selChecker;
-		std::tr1::array<int, 3> otherPoly;
+		std::array<int, 2> selLine;
+		std::array<int, 2> selChecker;
+		std::array<int, 3> otherPoly;
 
 		// 피킹된 면 결과
 		{

@@ -5,7 +5,7 @@
 
 class CUIHudDomi_Skill;
 // 변경가능한 상태를 표시(설치, 업그레이드, 수리, 사용 등)
-template <> struct is_tinst_manual<class DomiSkillObjBulletinBoard> : std::tr1::true_type
+template <> struct is_tinst_manual<class DomiSkillObjBulletinBoard> : std::true_type
 {
 };
 class DomiSkillObjBulletinBoard

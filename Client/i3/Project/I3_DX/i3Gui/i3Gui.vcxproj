@@ -126,9 +126,7 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\lib\DirectX\DebugDLL\"
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Distribute|Win32'">
     <ClCompile>
-      <AdditionalOptions>/MP
-24 
--Zm400 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/MP -Zm400 %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>..\..\..\include\i3Gui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>I3_GUI_BUILD;WIN32;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StructMemberAlignment>Default</StructMemberAlignment>

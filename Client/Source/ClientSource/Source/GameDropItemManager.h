@@ -43,7 +43,7 @@ typedef i3::shared_ptr<IntrusionDropItem> IntrusionDropItemPtr;
 
 using namespace DropItem_Util;
 
-template <> struct is_tinst_manual<class CGameDropItemManager> : std::tr1::true_type
+template <> struct is_tinst_manual<class CGameDropItemManager> : std::true_type
 {
 };
 

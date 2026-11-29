@@ -8,7 +8,7 @@ void ChangeMyRoomInfoStageID_ForNonNetworkDebug();
 void create_gmap(STAGE_UID t);
 void destroy_gmap();
 
-template <> struct is_tinst_manual<class gmap> : std::tr1::true_type
+template <> struct is_tinst_manual<class gmap> : std::true_type
 {
 };
 

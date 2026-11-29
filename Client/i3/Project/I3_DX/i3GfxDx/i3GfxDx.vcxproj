@@ -86,7 +86,7 @@
       <PrecompiledHeaderFile>i3GfxType.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3InputDx.lib;zlib.lib;libpng.lib;nvDXTlibMT.lib;strmbase.lib;Winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3InputDx.lib;zlib.lib;libpng.lib;strmbase.lib;Winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\..\../src/i3Gfx/DXTLib/lib/release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <OptimizeReferences>true</OptimizeReferences>
@@ -115,7 +115,7 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\bin\"
       <MinimalRebuild>true</MinimalRebuild>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3InputDx.lib;zlib.lib;libpng.lib;d3d9.lib;nvDXTlibMT.lib;strmbasd.lib;Winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3InputDx.lib;zlib.lib;libpng.lib;d3d9.lib;strmbasd.lib;Winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\..\../src/i3Gfx/DXTLib/lib/release;..\..\../lib/GPK;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Link>
@@ -130,9 +130,7 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\lib\DirectX\DebugDLL\"
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Distribute|Win32'">
     <ClCompile>
-      <AdditionalOptions>/MP
-24
--Zm200 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/MP -Zm200 %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>..\..\..\include\i3Gfx;..\..\..\include\i3Input;..\..\..\MovieBase;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>I3_GFX_BUILD;D3D_DEBUG_INFO;WIN32;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StructMemberAlignment>Default</StructMemberAlignment>
@@ -140,7 +138,7 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\lib\DirectX\DebugDLL\"
       <PrecompiledHeaderFile>i3GfxType.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3InputDx.lib;zlib.lib;libpng.lib;nvDXTlibMT.lib;strmbase.lib;Winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3InputDx.lib;zlib.lib;libpng.lib;strmbase.lib;Winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\..\../src/i3Gfx/DXTLib/lib/release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Link>

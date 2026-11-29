@@ -211,7 +211,7 @@
     <Link>
       <AdditionalDependencies>i3BaseDx.lib;i3FrameworkDx.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)KbdHook.dll</OutputFile>
-      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/DistributeDLL;../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ModuleDefinitionFile>KbdHook.def</ModuleDefinitionFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -245,7 +245,7 @@
     <Link>
       <AdditionalDependencies>i3BaseDx.lib;i3FrameworkDx.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)KbdHook.dll</OutputFile>
-      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/DistributeDLL;../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ModuleDefinitionFile>KbdHook.def</ModuleDefinitionFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -348,7 +348,7 @@
     <Link>
       <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3GfxDx.lib;i3FrameworkDX.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)KbdHook.dll</OutputFile>
-      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/DistributeDLL;../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ModuleDefinitionFile>KbdHook.def</ModuleDefinitionFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -382,7 +382,7 @@
     <Link>
       <AdditionalDependencies>i3BaseDx.lib;i3MathDx.lib;i3GfxDx.lib;i3FrameworkDX.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)KbdHook.dll</OutputFile>
-      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>../../../i3/lib/DirectX/DistributeDLL;../../../i3/lib/DirectX/ReleaseDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <ModuleDefinitionFile>KbdHook.def</ModuleDefinitionFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>

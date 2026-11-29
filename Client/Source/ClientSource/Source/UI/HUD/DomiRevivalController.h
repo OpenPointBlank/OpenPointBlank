@@ -8,30 +8,30 @@
 
 namespace DomiRevivalKeyInput
 {
-	class KeyInputCallback
-	{
-	public:
-		virtual void OnKeyInput() = 0;
-		virtual ~KeyInputCallback() {}
-	};
+class KeyInputCallback
+{
+public:
+	virtual void OnKeyInput() = 0;
+	virtual ~KeyInputCallback() {}
+};
 
-	class CustomKeyInput : public KeyInputCallback
-	{
-	public:
-		virtual void OnKeyInput();
-		virtual ~CustomKeyInput() {}
-	};
+class CustomKeyInput : public KeyInputCallback
+{
+public:
+	virtual void OnKeyInput();
+	virtual ~CustomKeyInput() {}
+};
 
-	class KeyInput
-	{
-	public:
-		virtual ~KeyInput();
-		virtual void ProcessKeyInput();
-		void SetCallback(KeyInputCallback*);
+class KeyInput
+{
+public:
+	virtual ~KeyInput();
+	virtual void ProcessKeyInput();
+	void SetCallback(KeyInputCallback*);
 
-	private:
-		KeyInputCallback* m_cb;
-	};
+private:
+	KeyInputCallback* m_cb;
+};
 }
 
 enum REVIVAL_BEHAVIOR
@@ -45,7 +45,9 @@ enum REVIVAL_BEHAVIOR
 	RB_MAX
 };
 
-template <> struct is_tinst_manual<class RevivalController> : std::tr1::true_type {};
+template <> struct is_tinst_manual<class RevivalController> : std::true_type
+{
+};
 class RevivalController
 {
 public:

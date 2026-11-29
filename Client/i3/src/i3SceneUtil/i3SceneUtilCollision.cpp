@@ -39,7 +39,7 @@ void BuildLogger::Log(DWORD flag, const char* reason, const char* dst, const cha
 	if (x == m_log.end())
 	{
 		LogMap::value_type val(std::string((char*)m_curLogSection), LogRow());
-		LogMap::_Pairib rst = m_log.insert(val);
+		auto rst = m_log.insert(val);
 		x = rst.first;
 	}
 
@@ -92,7 +92,7 @@ void BuildLogger::ShowMsgBox(HWND hWnd)
 
 		for (LogRow::iterator y = row.begin(); y != row.end(); y = row.upper_bound((*y).first))
 		{
-			LogRow::_Pairii rng = row.equal_range((*y).first);
+			auto rng = row.equal_range((*y).first);
 
 			for (LogRow::iterator z = rng.first; z != rng.second; z++)
 			{
@@ -145,7 +145,7 @@ INT32 BuildLogger::GenerateStatusMsg(BuildLogger::MsgStatus* rst, DWORD flag)
 
 		for (LogRow::iterator y = row.begin(); y != row.end(); y = row.upper_bound((*y).first))
 		{
-			LogRow::_Pairii rng = row.equal_range((*y).first);
+			auto rng = row.equal_range((*y).first);
 			for (LogRow::iterator z = rng.first; z != rng.second; z++)
 			{
 				const char* str = (*z).second.c_str();

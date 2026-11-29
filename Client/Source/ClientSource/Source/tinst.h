@@ -10,7 +10,7 @@
 //struct true_type { static const bool value = true; };
 //struct false_type { static const bool value = false; };
 
-template <class I> struct is_tinst_manual : std::tr1::false_type
+template <class I> struct is_tinst_manual : std::false_type
 {
 };
 
@@ -61,7 +61,7 @@ public:
 		if (rhs != ms_i) _destroy();
 		ms_i = rhs;
 		return *this;
-	}                                              // optional function..
+	} // optional function..
 	static void destroy_explicit() { _destroy(); } // optional function..
 private:
 	typedef typename detail::if_<is_tinst_manual<I>::value, detail::tinst_creator_manual<I>, tinst_creator<I>>::type

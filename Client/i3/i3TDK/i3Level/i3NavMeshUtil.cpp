@@ -86,8 +86,8 @@ bool navMeshPoly::operator<(const navMeshPoly& rhs) const
 {
 	if (*this != rhs)
 	{
-		std::tr1::array<int, 3> tmp_lhs;
-		std::tr1::array<int, 3> tmp_rhs;
+		std::array<int, 3> tmp_lhs;
+		std::array<int, 3> tmp_rhs;
 
 		for (int i = 0; i < 3; ++i)
 		{

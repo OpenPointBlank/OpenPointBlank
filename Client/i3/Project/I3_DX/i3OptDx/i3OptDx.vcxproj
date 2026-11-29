@@ -88,8 +88,8 @@
       <PrecompiledHeaderFile>i3OptPCH.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>i3BaseDx.lib;i3InputDx.lib;i3GfxDx.lib;i3MathDx.lib;i3SceneDx.lib;nvDXTlibMT.vc7.lib;NxCharacter.2.8.1.lib;NxCooking.2.8.1.lib;PhysXLoader.2.8.1.lib;NxuStream2.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>..\..\../PhysX/bin/Win32/Release;..\..\../src/i3Opt/nvDXTLib/lib/release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>i3BaseDx.lib;i3InputDx.lib;i3GfxDx.lib;i3MathDx.lib;i3SceneDx.lib;NxCharacter.lib;PhysXCooking.lib;PhysXLoader.lib;NxuStream2.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\../PhysX/SDKs/lib/win32;..\..\../src/i3Opt/nvDXTLib/lib/release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libc.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <DelayLoadDLLs />
     </Link>
@@ -115,8 +115,8 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\bin\"
       <MinimalRebuild>true</MinimalRebuild>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>i3BaseDx.lib;i3GfxDx.lib;i3MathDx.lib;i3SceneDx.lib;i3InputDx.lib;nvDXTlibMT.vc7.lib;NxCharacter.2.8.1.lib;NxCooking.2.8.1.lib;PhysXLoader.2.8.1.lib;NxuStream2.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>..\..\../src/i3Opt/nvDXTLib/lib/release;..\..\../PhysX/bin/Win32/Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>i3BaseDx.lib;i3GfxDx.lib;i3MathDx.lib;i3SceneDx.lib;i3InputDx.lib;NxCharacter.lib;PhysXCooking.lib;PhysXLoader.lib;NxuStream2.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\../src/i3Opt/nvDXTLib/lib/release;..\..\../PhysX/SDKs/lib/win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmtd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Link>
     <PostBuildEvent>
@@ -127,9 +127,7 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\lib\DirectX\DebugDLL\"</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Distribute|Win32'">
     <ClCompile>
-      <AdditionalOptions>/MP
-24 
--Zm200 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/MP -Zm200 %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>..\..\..\include\i3Opt;..\..\../src/i3Opt/nvDXTLib/inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>I3_OPT_BUILD;WIN32;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StructMemberAlignment>Default</StructMemberAlignment>
@@ -137,8 +135,8 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\lib\DirectX\DebugDLL\"</Command>
       <PrecompiledHeaderFile>i3OptPCH.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>i3BaseDx.lib;i3GfxDx.lib;i3MathDx.lib;i3SceneDx.lib;i3InputDx.lib;nvDXTlibMT.vc7.lib;NxCharacter.2.8.1.lib;NxCooking.2.8.1.lib;PhysXLoader.2.8.1.lib;NxuStream2.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>..\..\../src/i3Opt/nvDXTLib/lib/release;..\..\../PhysX/bin/Win32/Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>i3BaseDx.lib;i3GfxDx.lib;i3MathDx.lib;i3SceneDx.lib;i3InputDx.lib;NxCharacter.lib;PhysXCooking.lib;PhysXLoader.lib;NxuStream2.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>..\..\../src/i3Opt/nvDXTLib/lib/release;..\..\../PhysX/SDKs/lib/win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>libcmt.lib;libcd.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Link>
     <PostBuildEvent>

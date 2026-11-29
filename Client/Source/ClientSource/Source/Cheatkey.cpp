@@ -53,7 +53,7 @@ private:
 class CommandFactory
 {
 public:
-	typedef std::tr1::function<ICommand*()> CreatorPtr;
+	typedef std::function<ICommand*()> CreatorPtr;
 
 	CommandFactory()
 	{

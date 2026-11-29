@@ -18,6 +18,6 @@ public:
 	const UINT32* GetMd5(const tstring& FilePath);
 
 private:
-	std::tr1::shared_ptr<CFileList> m_FileList;
+	std::shared_ptr<CFileList> m_FileList;
 	bool m_IsNTFS;
 };

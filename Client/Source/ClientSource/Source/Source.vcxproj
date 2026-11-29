@@ -2216,7 +2216,9 @@
     <ClCompile Include="Crosshair_Scope2.cpp" />
     <ClCompile Include="CSI_StageList.cpp" />
     <ClCompile Include="DailyMedalSet.cpp" />
-    <ClCompile Include="DB\Ado.cpp" />
+    <ClCompile Include="DB\Ado.cpp">
+      <MultiProcessorCompilation>false</MultiProcessorCompilation>
+    </ClCompile>
     <ClCompile Include="Designation\DesigApplyInfo.cpp" />
     <ClCompile Include="Designation\DesigAttr.cpp" />
     <ClCompile Include="Designation\DesigInfoMgr.cpp" />

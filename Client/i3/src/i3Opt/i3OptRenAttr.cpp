@@ -499,7 +499,7 @@ bool RenAttrOptiAgent::GetAttrSetPersistInfo(i3Node* toFind, PersistInfoi3AttrSe
 		v.SetDest((i3AttrSet*)toFind);
 
 		PersistInfoi3AttrSetMap::value_type val((i3AttrSet*)toFind, v);
-		PersistInfoi3AttrSetMap::_Pairib r = m_persistInfo.insert(val);
+		auto r = m_persistInfo.insert(val);
 		x = r.first;
 	}
 

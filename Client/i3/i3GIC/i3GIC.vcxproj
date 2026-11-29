@@ -95,8 +95,7 @@ copy "$(OutDir)$(TargetName).dll" "..\lib\DirectX\DebugDLL\"
       <MkTypLibCompatible>false</MkTypLibCompatible>
     </Midl>
     <ClCompile>
-      <AdditionalOptions>-Zm300 /MP
-24 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>-Zm300 /MP %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>../i3TDK;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;I3_GIC_BUILD;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StructMemberAlignment>Default</StructMemberAlignment>

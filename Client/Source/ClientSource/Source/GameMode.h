@@ -40,7 +40,7 @@ class CNaviMesh;
 }
 namespace du = Domination_Util;
 
-template <> struct is_tinst_manual<class gmode> : std::tr1::true_type
+template <> struct is_tinst_manual<class gmode> : std::true_type
 {
 };
 

@@ -11,6 +11,7 @@
 #include "i3Base/string/ext/extract_fileext.h"
 #include "i3Base/string/ext/change_file_ext.h"
 #include "i3Base/string/ext/make_unix_path.h"
+#include "i3Base/string/compare/generic_is_niequal.h"
 
 #include "i3VTFileFormatController_Legacy.h"
 #include "i3VTSubsetController.h"

@@ -1015,7 +1015,9 @@ UINT32 i3PhysixShapeSet::OnSave(i3ResourceFile* pResFile)
 			break;
 		}
 
-		pSaveData = NXU::saveCollectionToMemory(pColl, szID, fileType, true, true, nullptr, 0, Data.m_NxDataSize);
+		size_t nxDataSize = 0;
+		pSaveData = NXU::saveCollectionToMemory(pColl, szID, fileType, true, true, nullptr, 0, nxDataSize);
+		Data.m_NxDataSize = (INT32)nxDataSize;
 		if (pSaveData == nullptr)
 		{
 			I3PRINTLOG(I3LOG_FATAL, "Could not save PhysX Actor data.");
