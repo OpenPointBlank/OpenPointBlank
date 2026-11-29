@@ -356,6 +356,14 @@ jobs:
         if: steps.sdk_check.outputs.has_sdk == 'true'
         shell: pwsh
         run: |
+          msbuild Client/Source/BugTrap/source/zlib/zlib.vs2015.vcxproj `
+            /t:Build `
+            /p:Configuration=Release `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           msbuild Client/Source/BugTrap/source/Client/BugTrap.vs2015.vcxproj `
             /t:Build `
             /p:Configuration=Release `
