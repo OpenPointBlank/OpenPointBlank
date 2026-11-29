@@ -20,7 +20,7 @@
       <MapFileName>$(TargetDir)/i3Viewer.MAP</MapFileName>
       <MapExports>true</MapExports>
       <SubSystem>Windows</SubSystem>
-      <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+      <UACExecutionLevel>AsInvoker</UACExecutionLevel>
       <LargeAddressAware>true</LargeAddressAware>
     </Link>
     <PreBuildEvent>

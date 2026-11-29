@@ -1570,7 +1570,7 @@
       <AdditionalDependencies>i3BaseDX.lib;i3GfxDX.lib;i3MathDX.lib;i3SceneDX.lib;i3FrameworkDx.lib;i3InputDx.lib;winmm.lib;Msi.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)PointBlank_ForLevelTool.exe</OutputFile>
       <AdditionalLibraryDirectories>../../../../i3/lib/DirectX/DistributeDLL;$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+      <UACExecutionLevel>AsInvoker</UACExecutionLevel>
       <IgnoreSpecificDefaultLibraries>libci.lib;libcd.lib;libcmt.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)i3Viewer.pdb</ProgramDatabaseFile>

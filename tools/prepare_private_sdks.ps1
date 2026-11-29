@@ -8,7 +8,8 @@
 #>
 param(
     [string]$OutDir = '..\PB-Legacy-SDKs',
-    [string]$DxSdkLibDir = 'C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Lib\x86'
+    [string]$DxSdkLibDir = 'C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Lib\x86',
+    [string]$PhysXBinDir = 'C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.4_win\Bin\win32'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -63,7 +64,9 @@ $rtCandidates = @(
     (Join-Path $repoRoot 'Server\DevBin\Dedi\PhysXCore.dll'),
     (Join-Path $repoRoot 'Server\DevBin\Dedi\PhysXLoader.dll'),
     (Join-Path $repoRoot 'Server\DevBin\Dedi\PhysXCooking.dll'),
-    (Join-Path $repoRoot 'Server\DevBin\Dedi\cudart32_30_9.dll')
+    (Join-Path $repoRoot 'Server\DevBin\Dedi\cudart32_30_9.dll'),
+    (Join-Path $PhysXBinDir 'NxCharacter.dll'),
+    (Join-Path $PhysXBinDir 'PhysXDevice.dll')
 )
 foreach ($dll in $rtCandidates) {
     if (Test-Path -LiteralPath $dll) {
