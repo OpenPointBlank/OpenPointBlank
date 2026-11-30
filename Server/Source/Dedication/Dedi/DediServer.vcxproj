@@ -68,12 +68,12 @@
     <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">PBDedis</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <IncludePath>C:\Program Files (x86)\Microsoft DirectX SDK (June 2008)\Include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\Foundation\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\NxCharacter\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\PhysXLoader\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\Cooking\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\Physics\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\Graphics\include\win32;$(IncludePath)</IncludePath>
-    <ReferencePath>C:\Program Files (x86)\Microsoft DirectX SDK (June 2008)\Lib\x86;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\Graphics\lib\win32\glut;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\lib\Win32;$(ReferencePath)</ReferencePath>
+    <IncludePath>$(IncludePath);../../../../Client/i3/DirectX9/Include</IncludePath>
+    <LibraryPath>$(LibraryPath);../../../../Client/i3/DirectX9/Lib/X86</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <LibraryPath>A:\Game\SRC\PointBlank\Server\i3Server\lib\ReleaseDLL;$(LibraryPath)</LibraryPath>
-    <IncludePath>A:\Game\SRC\PointBlank\Client\i3\Info\Graphics\Shadow\Shadow Map\shadowcast\shadowcast;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\PhysXLoader\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\Foundation\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\Physics\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\NxCharacter\include;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1\SDKs\Cooking\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(ProjectDir)..\..\..\i3Server\lib\ReleaseDLL;$(LibraryPath);../../../../Client/i3/DirectX9/Lib/X86</LibraryPath>
+    <IncludePath>$(IncludePath);../../../../Client/i3/DirectX9/Include</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Midl>
@@ -81,7 +81,7 @@
       <MkTypLibCompatible>false</MkTypLibCompatible>
     </Midl>
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Program Files %28x86%29\Microsoft SDKs\Windows\v7.0A\Include;$(ProjectDir);$(ProjectDir)/PhysX/Shared_Source;$(FrameworkSdkDir);$(DXSDK_DIR)include;$(PHYSX_SDK_ROOT)\SDKs\Physics\include;$(PHYSX_SDK_ROOT)\SDKs\Cooking\include;$(PHYSX_SDK_ROOT)\SDKs\PhysXLoader\include;$(PHYSX_SDK_ROOT)\SDKs\NxCharacter\include;$(PHYSX_SDK_ROOT)\SDKs\Foundation\include;$(PHYSX_SDK_ROOT)\Graphics\include\win32;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)/PhysX/Shared_Source;../../../../Client/i3/PhysX/SDKs/Physics/include;../../../../Client/i3/PhysX/SDKs/Cooking/include;../../../../Client/i3/PhysX/SDKs/PhysXLoader/include;../../../../Client/i3/PhysX/SDKs/NxCharacter/include;../../../../Client/i3/PhysX/SDKs/Foundation/include;../../../../Client/i3/PhysX/Tools/NxuStream2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>GLUT_BUILDING_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -94,8 +94,8 @@
     <Link>
       <AdditionalOptions>/NODEFAULTLIB:MSVCRT /NODEFAULTLIB:LIBCMTD
   %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>NxuLibd.lib;nxCooking.lib;PhysXLoader.lib;glut32.lib;opengl32.lib;glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(ProjectDir)\..;$(DXSDK_DIR)Lib\x86;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1/Graphics/lib/win32/glut;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1/SDKs/lib/Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>NxuStream2.lib;PhysXCooking.lib;PhysXLoader.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)\..;../../../../Client/i3/DirectX9/Lib/X86;../../../../Client/i3/PhysX/SDKs/lib/win32;../../../../Client/i3/lib/DirectX/DistributeDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateMapFile>false</GenerateMapFile>
       <LargeAddressAware>true</LargeAddressAware>
     </Link>
@@ -110,7 +110,7 @@
       <MkTypLibCompatible>false</MkTypLibCompatible>
     </Midl>
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Program Files %28x86%29\Microsoft SDKs\Windows\v7.0A\Include;$(ProjectDir);$(ProjectDir)/PhysX/Shared_Source;$(FrameworkSdkDir);$(DXSDK_DIR)include;$(PHYSX_SDK_ROOT)\SDKs\Physics\include;$(PHYSX_SDK_ROOT)\SDKs\Cooking\include;$(PHYSX_SDK_ROOT)\SDKs\PhysXLoader\include;$(PHYSX_SDK_ROOT)\SDKs\NxCharacter\include;$(PHYSX_SDK_ROOT)\SDKs\Foundation\include;$(PHYSX_SDK_ROOT)\Graphics\include\win32;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)/PhysX/Shared_Source;../../../../Client/i3/PhysX/SDKs/Physics/include;../../../../Client/i3/PhysX/SDKs/Cooking/include;../../../../Client/i3/PhysX/SDKs/PhysXLoader/include;../../../../Client/i3/PhysX/SDKs/NxCharacter/include;../../../../Client/i3/PhysX/SDKs/Foundation/include;../../../../Client/i3/PhysX/Tools/NxuStream2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>GLUT_BUILDING_LIB;NEW_MAP_TEST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -123,8 +123,8 @@
     <Link>
       <AdditionalOptions>/NODEFAULTLIB:MSVCRT /NODEFAULTLIB:LIBCMTD
   %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>NxuLibd.lib;nxCooking.lib;PhysXLoader.lib;glut32.lib;opengl32.lib;glu32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(ProjectDir)\..;$(DXSDK_DIR)Lib\x86;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1/Graphics/lib/win32/glut;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1/SDKs/lib/Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>NxuStream2.lib;PhysXCooking.lib;PhysXLoader.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)\..;../../../../Client/i3/DirectX9/Lib/X86;../../../../Client/i3/PhysX/SDKs/lib/win32;../../../../Client/i3/lib/DirectX/DistributeDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <LargeAddressAware>true</LargeAddressAware>
     </Link>
     <PostBuildEvent>
@@ -137,7 +137,7 @@
       <MkTypLibCompatible>false</MkTypLibCompatible>
     </Midl>
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Program Files %28x86%29\Microsoft SDKs\Windows\v7.0A\Include;$(ProjectDir);$(ProjectDir)/PhysX/Shared_Source;$(FrameworkSdkDir);$(DXSDK_DIR)include;$(PHYSX_SDK_ROOT)\SDKs\Physics\include;$(PHYSX_SDK_ROOT)\SDKs\Cooking\include;$(PHYSX_SDK_ROOT)\SDKs\PhysXLoader\include;$(PHYSX_SDK_ROOT)\SDKs\NxCharacter\include;$(PHYSX_SDK_ROOT)\SDKs\Foundation\include;$(PHYSX_SDK_ROOT)\Graphics\include\win32;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)/PhysX/Shared_Source;../../../../Client/i3/PhysX/SDKs/Physics/include;../../../../Client/i3/PhysX/SDKs/Cooking/include;../../../../Client/i3/PhysX/SDKs/PhysXLoader/include;../../../../Client/i3/PhysX/SDKs/NxCharacter/include;../../../../Client/i3/PhysX/SDKs/Foundation/include;../../../../Client/i3/PhysX/Tools/NxuStream2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -150,8 +150,8 @@
     </ResourceCompile>
     <Link>
       <AdditionalOptions>/LTCG %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>NxuLib.lib;glut32.lib;opengl32.lib;glu32.lib;nxCooking.lib;PhysXLoader.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(ProjectDir)\..;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1/Graphics/lib/win32/glut;C:\Program Files (x86)\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1/SDKs/lib/Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>NxuStream2.lib;PhysXCooking.lib;PhysXLoader.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)\..;../../../../Client/i3/DirectX9/Lib/X86;../../../../Client/i3/PhysX/SDKs/lib/win32;../../../../Client/i3/lib/DirectX/DistributeDLL;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <DataExecutionPrevention>
       </DataExecutionPrevention>
       <LargeAddressAware>true</LargeAddressAware>
@@ -233,6 +233,8 @@
     <ClCompile Include="DediUdpChecker.cpp" />
     <ClCompile Include="DediUdpParser.cpp" />
     <ClCompile Include="PhysX\DebugRenderer.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_MapTest|Win32'">
@@ -241,6 +243,8 @@
       </PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="PhysX\DrawObjects.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_MapTest|Win32'">
@@ -249,6 +253,8 @@
       </PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="PhysX\glRenderer.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug_MapTest|Win32'">

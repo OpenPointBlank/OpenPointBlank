@@ -8,7 +8,8 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_server_release.ps1 -OutDir _ci_artifacts\Server
 #>
 param(
-    [string]$OutDir = '_ci_artifacts\Server'
+    [string]$OutDir = '_ci_artifacts\Server',
+    [string]$RuntimeDllDir = '_private_sdks\runtime'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,6 +78,24 @@ foreach ($svc in $serviceMap) {
     Copy-Required $svc.Exe $svc.Dir
     foreach ($dll in $svc.Dlls) {
         Copy-Required $dll $svc.Dir
+    }
+}
+
+# Optional DediServer (PBDedis.exe) when built with PhysX 2.8.4 SDK
+$dediExeRel = 'Server\Source\Dedication\Dedi\Release\PBDedis.exe'
+$hasDedi = Test-Path -LiteralPath (Join-Path $repoRoot $dediExeRel) -PathType Leaf
+if ($hasDedi) {
+    Copy-Required $dediExeRel 'Dedi'
+    Copy-Required $i3_32 'Dedi'
+    Copy-Required $s2mo 'Dedi'
+    $rtPath = if ([System.IO.Path]::IsPathRooted($RuntimeDllDir)) { $RuntimeDllDir } else { Join-Path $repoRoot $RuntimeDllDir }
+    if (Test-Path -LiteralPath $rtPath) {
+        foreach ($dllName in @('PhysXCore.dll', 'PhysXLoader.dll', 'PhysXCooking.dll', 'PhysXDevice.dll', 'NxCharacter.dll', 'cudart32_30_9.dll')) {
+            $srcDll = Join-Path $rtPath $dllName
+            if (Test-Path -LiteralPath $srcDll -PathType Leaf) {
+                Copy-Item -LiteralPath $srcDll -Destination (Join-Path $outPath 'Dedi') -Force
+            }
+        }
     }
 }
 
@@ -374,16 +393,23 @@ BothDirection = 1
 RelayMode = 1
 '@
 
-Write-TextFile 'Dedi\README_DEDI.txt' @'
-DediServer (PBDedi.exe / PBDediDlg.exe) is not included in automated CI builds
-because it requires the proprietary NVIDIA PhysX 2.8.1 SDK.
+if ($hasDedi) {
+    Write-TextFile 'Dedi\README_DEDI.txt' @'
+DediServer (PBDedis.exe) and its PhysX 2.8.4 runtime DLLs are included in this package.
+Config.ini is pre-configured for localhost with RelayMode = 1.
+Setup_And_Start_Services.bat will automatically register and start PBDedis.exe.
+'@
+} else {
+    Write-TextFile 'Dedi\README_DEDI.txt' @'
+DediServer (PBDedis.exe) was skipped in this build because PB_SDK_TOKEN was not configured.
 
 To enable battle relay/dedicated server locally:
-1. Build Server/Source/Dedication/Dedi/DediServer.vcxproj with PhysX 2.8.1 installed.
-2. Copy PBDediDlg.exe (or PBDedis.exe), i3Server_32bit.dll, S2MO_32bit.dll, and
-   PhysXCore.dll / PhysXLoader.dll / PhysXCooking.dll / cudart32_30_9.dll into this folder.
+1. Build Server/Source/Dedication/Dedi/DediServer.vcxproj with PhysX 2.8.4 installed.
+2. Copy PBDedis.exe, i3Server_32bit.dll, S2MO_32bit.dll, and
+   PhysXCore.dll / PhysXLoader.dll / PhysXCooking.dll / PhysXDevice.dll / cudart32_30_9.dll into this folder.
 3. Config.ini is already pre-configured for localhost with RelayMode = 1.
 '@
+}
 
 # 5. Generate zero-effort launcher and cleanup scripts
 Write-TextFile 'Setup_And_Start_Services.bat' @'
@@ -414,6 +440,7 @@ echo === Installing OpenPointBlank Windows Services ===
 "%~dp0Cast\PBCast.exe" -i
 "%~dp0Game\PBGames.exe" -i
 sc query _PBGameServer1Service >nul 2>&1 || sc create _PBGameServer1Service binPath= "\"%~dp0Game1\PBGames.exe\"" start= demand >nul
+if exist "%~dp0Dedi\PBDedis.exe" "%~dp0Dedi\PBDedis.exe" -i
 
 echo.
 echo [1/6] Starting ControlServer (39120)...
@@ -446,6 +473,11 @@ call :WaitAddr 127.0.0.1:39190 30
 echo [6/6] Starting GameServer #1 (127.0.0.2:39190)...
 sc start _PBGameServer1Service >nul 2>&1
 call :WaitAddr 127.0.0.2:39190 30
+
+if exist "%~dp0Dedi\PBDedis.exe" (
+    echo [7/7] Starting DediServer...
+    "%~dp0Dedi\PBDedis.exe" -s
+)
 
 echo.
 echo === Listening OpenPointBlank Ports ===
@@ -506,6 +538,7 @@ if not %errorlevel%==0 (
 )
 
 echo Stopping OpenPointBlank Windows Services...
+if exist "%~dp0Dedi\PBDedis.exe" "%~dp0Dedi\PBDedis.exe" -e
 sc stop _PBGameServer1Service >nul 2>&1
 "%~dp0Game\PBGames.exe" -e
 "%~dp0Cast\PBCast.exe" -e
@@ -518,6 +551,7 @@ sc stop _PBGameServer1Service >nul 2>&1
 ping -n 3 127.0.0.1 >nul
 
 echo Uninstalling OpenPointBlank Windows Services...
+if exist "%~dp0Dedi\PBDedis.exe" "%~dp0Dedi\PBDedis.exe" -u
 sc delete _PBGameServer1Service >nul 2>&1
 "%~dp0Game\PBGames.exe" -u
 "%~dp0Cast\PBCast.exe" -u

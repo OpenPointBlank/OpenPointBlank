@@ -240,10 +240,69 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
+      - name: Check if private SDK secret is configured (for DediServer)
+        id: server_sdk_check
+        shell: pwsh
+        env:
+          PB_SDK_TOKEN: ${{ secrets.PB_SDK_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PB_SDK_TOKEN)) {
+            Write-Host "::notice::PB_SDK_TOKEN secret is not configured; skipping PhysX DediServer build."
+            "has_sdk=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            "has_sdk=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          }
+
+      - name: Checkout private SDK bundle (for DediServer)
+        if: steps.server_sdk_check.outputs.has_sdk == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PB_SDK_REPO || 'OpenPointBlank/PB-Legacy-SDKs' }}
+          token: ${{ secrets.PB_SDK_TOKEN }}
+          path: _private_sdks
+
+      - name: Overlay PhysX 2.8.4 & DirectX 9 SDKs and build DediServer (Release | Win32)
+        if: steps.server_sdk_check.outputs.has_sdk == 'true'
+        shell: pwsh
+        run: |
+          $pairs = @(
+            @{ Src = '_private_sdks\Client\i3\PhysX\SDKs';       Dst = 'Client\i3\PhysX\SDKs' },
+            @{ Src = '_private_sdks\Client\i3\PhysX\tools';      Dst = 'Client\i3\PhysX\tools' },
+            @{ Src = '_private_sdks\Client\i3\DirectX9\Lib\X86'; Dst = 'Client\i3\DirectX9\Lib\X86' }
+          )
+          foreach ($pair in $pairs) {
+            if (Test-Path -LiteralPath $pair.Src) {
+              New-Item -ItemType Directory -Path $pair.Dst -Force | Out-Null
+              Copy-Item -Path (Join-Path $pair.Src '*') -Destination $pair.Dst -Recurse -Force
+              Write-Host "Restored $($pair.Dst)"
+            }
+          }
+          New-Item -ItemType Directory -Path 'Client/i3/lib/DirectX/DistributeDLL' -Force | Out-Null
+          Write-Host "=== Building NxuStream2 (Distribute | Win32) ==="
+          msbuild Client/i3/Project/I3_DX/NxuStream2/NxuStream2.vcxproj `
+            /t:Build `
+            /p:Configuration=Distribute `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "=== Building DediServer (Release | Win32) ==="
+          msbuild Server/Source/Dedication/Dedi/DediServer.vcxproj `
+            /t:Build `
+            /p:Configuration=Release `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=${{ env.PLATFORM_TOOLSET }} `
+            /p:WindowsTargetPlatformVersion=10.0 `
+            /m /v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Package server release (DevBin localhost layout)
         shell: pwsh
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_server_release.ps1 -OutDir _ci_artifacts\Server
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\package_server_release.ps1 `
+            -OutDir _ci_artifacts\Server `
+            -RuntimeDllDir _private_sdks\runtime
 
       - name: Upload server artifacts
         uses: actions/upload-artifact@v4
