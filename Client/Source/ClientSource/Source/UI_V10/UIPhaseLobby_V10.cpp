@@ -1986,7 +1986,22 @@ void UIPhaseLobby_V10::EnterAIMode(void)
 
 	// 2.게임모드
 	{
-		MyRoomInfo._StageID = CStageInfoUtil::GetRuleData((INT32)0)->MakeDefaultStageID();
+		STAGE_ID aiStageID = 0;
+		const i3::vector<CSI_RULE*>& rules = CStageInfoUtil::GetRuleList();
+		for (size_t i = 0; i < rules.size(); ++i)
+		{
+			if (rules[i] != nullptr && rules[i]->GetAIMode() != AI_USE_NO && rules[i]->m_ui8DefaultStage != 0)
+			{
+				aiStageID = rules[i]->MakeDefaultStageID();
+				break;
+			}
+		}
+		if (aiStageID == 0)
+		{
+			aiStageID = StageID::MakeStageID(STAGE_MODE_DEATHMATCH, WEAPON_ALL, AI_USE_CHALLENGE, false, false, 0,
+			                                 STAGE_UID_PORT_AKABA);
+		}
+		MyRoomInfo._StageID = aiStageID;
 	}
 
 	// 3.비밀방 여부
@@ -1996,7 +2011,7 @@ void UIPhaseLobby_V10::EnterAIMode(void)
 
 	// 인원수
 	{
-		MyRoomInfo._PersonPlayerMax = 16;
+		MyRoomInfo._PersonPlayerMax = 8;
 	}
 
 	// 4. 게임 고급 설정 메뉴
@@ -2041,8 +2056,10 @@ void UIPhaseLobby_V10::EnterAIMode(void)
 	MyRoomInfoAdd._NowIngTime = 0;
 	MyRoomInfoAdd._LockInterEnter = 0x00; // 기본 가능함
 	MyRoomInfoAdd._LockTeamBalance = 2;   // 기본 밸런스 (2번째)
+	MyRoomInfoAdd._AIState = AI_MODE_STATE_ORIGINAL;
 
 	AIModeContext::i()->EnemyCount = 8;
+	AIModeContext::i()->NewEnemyCount = 8;
 	AIModeContext::i()->StartLevel = 1;
 	AIModeContext::i()->CurrentLevel = 1;
 

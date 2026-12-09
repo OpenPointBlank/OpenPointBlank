@@ -239,9 +239,7 @@ void UITopMenu_V10::CbRemoveMercenary(void* pThis, INT32 nParam)
 #if !defined(NATION_FLAG)
 		m_pNationFlag =
 		    static_cast<i3UIButtonImageSet*>(GetScene(m_myinfo_scn_info.idx)->FindChildByName("i3UIButtonImageSet"));
-		I3ASSERT(m_pNationFlag != nullptr);
-
-		m_pNationFlag->EnableCtrl(false);
+		if (m_pNationFlag != nullptr) m_pNationFlag->EnableCtrl(false);
 #endif
 	}
 }
@@ -348,7 +346,7 @@ void UITopMenu_V10::SetYouTubeButton()
 {
 	i3::vector<BANNER_URL_INFO> url_list;
 	GameLoginContext::i()->GetIngameURLInfo(url_list, URL_TYPE_INGAME_WEB);
-	if (url_list.size() == 0 && m_PushBtnList[Youtube].pNormalBtn != nullptr)
+	if (url_list.size() == 0 && m_PushBtnList.size() > Youtube && m_PushBtnList[Youtube].pNormalBtn != nullptr)
 	{
 		m_PushBtnList[Youtube].pNormalBtn->EnableCtrl(false);
 		m_PushBtnList[Youtube].pNormalBtn->setInputDisable(false);

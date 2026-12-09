@@ -14,6 +14,7 @@ class i3RenderContext;
 
 #define I3G_SHADER_STATE_GENERATED 0x40000000
 #define I3G_SHADER_STATE_LOADED 0x20000000
+#define I3G_SHADER_STATE_REBUILD_FAILED 0x10000000
 
 #define I3G_SHADER_STATE_VS_0_COMPILED 0x00000001
 #define I3G_SHADER_STATE_VS_1_COMPILED 0x00000002
@@ -71,6 +72,7 @@ public:
 	void addState(UINT32 mask) { m_State |= mask; }
 	void removeState(UINT32 mask) { m_State &= ~mask; }
 	bool isGenerated(void) { return (m_State & I3G_SHADER_STATE_GENERATED) != 0; }
+	bool isRebuildFailed(void) { return (m_State & I3G_SHADER_STATE_REBUILD_FAILED) != 0; }
 	bool isAllCompiled(void) { return (m_State & I3G_SHADER_STATE_ALL_COMPILED) == I3G_SHADER_STATE_ALL_COMPILED; }
 	bool isAllValidated(void) { return (m_State & I3G_SHADER_STATE_ALL_VALIDATED) == I3G_SHADER_STATE_ALL_VALIDATED; }
 	bool isCompiled(I3G_SHADER_TYPE type) { return ((m_State >> type) & 1) != 0; }

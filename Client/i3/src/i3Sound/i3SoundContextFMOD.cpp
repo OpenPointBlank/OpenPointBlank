@@ -91,8 +91,8 @@ bool i3SoundContextFMOD::Create(I3SND_CONTEXTCREATE_PARAM* pInitParam)
 
 	FMOD_RESULT result;
 	unsigned int version;
-	FMOD_SPEAKERMODE speakermode;
-	FMOD_CAPS caps;
+	FMOD_SPEAKERMODE speakermode = FMOD_SPEAKERMODE_STEREO;
+	FMOD_CAPS caps = 0;
 
 	i3SoundContext::Create(pInitParam);
 
@@ -115,18 +115,36 @@ bool i3SoundContextFMOD::Create(I3SND_CONTEXTCREATE_PARAM* pInitParam)
 	result = FMOD::Memory_Initialize(nullptr, 0, i3FMOD_Alloc, i3FMOD_ReAlloc, i3FMOD_Free);
 	ERRCHECK(result);
 
-	result = m_pFMODSystem->getDriverCaps(0, &caps, 0, 0, &speakermode);
-	//Driver Caps를 얻지 못한다면....제대로 동작할리가 없다라고 보아효~~
-	if (result != FMOD_OK)
+	int numDrivers = 0;
+	bool bUseNoSound = false;
+	result = m_pFMODSystem->getNumDrivers(&numDrivers);
+	if (result != FMOD_OK || numDrivers <= 0)
 	{
-		result = m_pFMODSystem->close();
-		ERRCHECK(result);
+		bUseNoSound = true;
+	}
+	else
+	{
+		result = m_pFMODSystem->getDriverCaps(0, &caps, 0, 0, &speakermode);
+		if (result != FMOD_OK)
+		{
+			bUseNoSound = true;
+		}
+	}
 
-		result = m_pFMODSystem->release();
-		ERRCHECK(result);
-
-		g_pFMODSystem = nullptr;
-		return false;
+	// Fall back to FMOD_OUTPUTTYPE_NOSOUND when no audio output device is present (e.g. headless VM / VirtualBox)
+	if (bUseNoSound)
+	{
+		caps = 0;
+		speakermode = FMOD_SPEAKERMODE_STEREO;
+		result = m_pFMODSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
+		if (result != FMOD_OK)
+		{
+			m_pFMODSystem->close();
+			m_pFMODSystem->release();
+			g_pFMODSystem = nullptr;
+			return false;
+		}
+		I3PRINTLOG(I3LOG_NOTICE, "[SOUND] No active audio device found; falling back to FMOD_OUTPUTTYPE_NOSOUND.");
 	}
 
 #if defined(I3_DEBUG)
@@ -200,21 +218,32 @@ bool i3SoundContextFMOD::Create(I3SND_CONTEXTCREATE_PARAM* pInitParam)
 
 		result =
 		    m_pFMODSystem->init(255, FMOD_INIT_NORMAL, 0); /* Replace with whatever channel count and flags you use! */
-		ERRCHECK(result);
 	}
-	else
+
+	if (result != FMOD_OK && !bUseNoSound)
 	{
-		if (result != FMOD_OK)
+		bUseNoSound = true;
+		m_pFMODSystem->close();
+		m_pFMODSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
+		m_pFMODSystem->setSpeakerMode(FMOD_SPEAKERMODE_STEREO);
+		result =
+		    m_pFMODSystem->init(255, FMOD_INIT_NORMAL | FMOD_INIT_3D_RIGHTHANDED | FMOD_INIT_VOL0_BECOMES_VIRTUAL, 0);
+		if (result == FMOD_OK)
 		{
-			result = m_pFMODSystem->close();
-			ERRCHECK(result);
-
-			result = m_pFMODSystem->release();
-			ERRCHECK(result);
-
-			g_pFMODSystem = nullptr;
-			return false;
+			I3PRINTLOG(I3LOG_NOTICE, "[SOUND] Audio output init failed; falling back to FMOD_OUTPUTTYPE_NOSOUND.");
 		}
+	}
+
+	if (result != FMOD_OK)
+	{
+		result = m_pFMODSystem->close();
+		ERRCHECK(result);
+
+		result = m_pFMODSystem->release();
+		ERRCHECK(result);
+
+		g_pFMODSystem = nullptr;
+		return false;
 	}
 
 	//advanced Settings

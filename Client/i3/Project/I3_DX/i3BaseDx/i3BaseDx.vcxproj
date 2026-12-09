@@ -133,7 +133,7 @@ copy "$(OutDir)$(TargetName).dll" "..\..\..\lib\DirectX\DebugDLL\"
       <AdditionalOptions>/MP %(AdditionalOptions)</AdditionalOptions>
       <Optimization>Disabled</Optimization>
       <AdditionalIncludeDirectories>../../../Crypto;..\..\..\include\i3Base;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>I3_WINDOWS;I3G_DX;I3_COMPILER_VC;I3_DEBUG;I3_DLL;I3_BASE_BUILD;WIN32;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>I3_WINDOWS;I3G_DX;I3_COMPILER_VC;NDEBUG;I3_DLL;I3_BASE_BUILD;WIN32;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>

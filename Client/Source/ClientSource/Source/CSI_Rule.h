@@ -25,13 +25,7 @@ struct CSI_RULE : public MAP_RULE_DATA, public i3::class_object_pool<CSI_RULE>
 	void setRuleName(i3::rc_wstring wsrulename) { this->wsRulename = wsrulename; }
 	const i3::rc_wstring& getRuleName() { return (this->wsRulename); };
 
-	UINT32 MakeDefaultStageID()
-	{
-		UINT32 ui32StageID =
-		    ((GetStageMode() & 0x3F) << 26 | (GetWeaponRestriction() & 0x1F) << 21 | (GetAIMode() & 0x0F) << 17 |
-		     IsClanMatchStage() << 16 | IsAtkDefChangeStage() << 15 | (m_ui8DefaultStage & 0xFF));
-		return ui32StageID;
-	};
+	UINT32 MakeDefaultStageID() { return StageID::GetRule(m_ui32Rule) | (m_ui8DefaultStage & 0xFF); };
 
 	WEAPON_RESTRICTION GetWeaponRestriction() { return static_cast<WEAPON_RESTRICTION>((m_ui32Rule >> 21) & 0x1F); };
 	STAGE_MODE GetStageMode() { return static_cast<STAGE_MODE>((m_ui32Rule >> 26) & 0x3F); };

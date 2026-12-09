@@ -17,19 +17,34 @@ enum ENUM
 }
 
 
-static const char* CheckingFileNames[] = {
-    "Pack\\String.i3Pack",    "Pack\\Script.i3Pack",
+struct CoreCheckEntry
+{
+	const char* primary;
+	const char* fallback;
+};
+
+static const CoreCheckEntry CheckingFileNames[] = {
+    {"Pack\\String.i3Pack", nullptr},
+    {"Pack\\Script.i3Pack", nullptr},
 #if defined(WINDOW_MODE_DISABLE)
-    ".\\WinLockDll.dll",
+    {".\\WinLockDll.dll", nullptr},
 #endif
 
 #if defined(LOCALE_NORTHAMERICA)
-    ".\\PiercingBlow.i3Exec", ".\\PiercingBlow.exe",
+#if defined(USE_I3EXEC)
+    {".\\PiercingBlow.i3Exec", nullptr},
+#endif
+    {".\\PiercingBlow.exe", nullptr},
 #else
-    ".\\PointBlank.i3Exec", ".\\PointBlank.exe",
+#if defined(USE_I3EXEC)
+    {".\\PointBlank.i3Exec", nullptr},
+#endif
+    {".\\PointBlank.exe", nullptr},
 #endif
 
-    ".\\i3SceneDx.dll",       ".\\PhysXCore.2.8.1.dll",
+    // Support both Distribute/PhysX 2.8.4 builds and legacy retail filenames.
+    {".\\i3SceneDx_DISTRIBUTE.dll", ".\\i3SceneDx.dll"},
+    {".\\PhysXCore.dll", ".\\PhysXCore.2.8.1.dll"},
 };
 
 
@@ -93,14 +108,24 @@ int CCoreFileChecker::Check(const tstring& FilePath)
 
 int CCoreFileChecker::CoreFilesCheck()
 {
-	if (!Open()) return CHECKERROR::OPEN_FAILED;
-
+	if (!Open())
+	{
+		I3PRINTLOG(I3LOG_WARN, "[CoreFileChecker] Failed to open UserFileList.dat");
+		return CHECKERROR::OPEN_FAILED;
+	}
 
 	for (INT32 i = 0; i < _countof(CheckingFileNames); ++i)
 	{
-		int rv = Check(CheckingFileNames[i]);
+		const CoreCheckEntry& entry = CheckingFileNames[i];
+		int rv = Check(entry.primary);
+		if (rv == CHECKERROR::NOT_FOUND_INLIST && entry.fallback != nullptr)
+		{
+			rv = Check(entry.fallback);
+		}
+
 		if (CHECKERROR::SUCCESS != rv)
 		{
+			I3PRINTLOG(I3LOG_WARN, "[CoreFileChecker] Core file check failed: %s (rv=%d)", entry.primary, rv);
 			return rv;
 		}
 	}

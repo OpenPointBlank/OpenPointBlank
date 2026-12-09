@@ -88,7 +88,30 @@ if (Test-Path -LiteralPath $rtPath) {
     }
 }
 
-# 5. Quickstart README
+# 5. Bundle UserFileList.dat generator & generate initial UserFileList.dat for packaged binaries
+$genScriptSrc = Join-Path $repoRoot 'tools\generate_userfilelist.ps1'
+if (Test-Path -LiteralPath $genScriptSrc -PathType Leaf) {
+    Copy-Item -LiteralPath $genScriptSrc -Destination (Join-Path $outPath 'generate_userfilelist.ps1') -Force
+
+    $genBat = @"
+@echo off
+setlocal
+cd /d "%~dp0"
+echo ============================================================
+echo  OpenPointBlank - UserFileList.dat Generator ($Locale)
+echo ============================================================
+echo.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0generate_userfilelist.ps1" -TargetDir "%~dp0." -Locale "$Locale"
+echo.
+pause
+"@
+    [System.IO.File]::WriteAllText((Join-Path $outPath 'Generate_UserFileList.bat'), ($genBat -replace "`r?`n", "`r`n"), $utf8NoBom)
+
+    Write-Host "Generating initial UserFileList.dat for packaged binaries..."
+    & $genScriptSrc -TargetDir $outPath -Locale $Locale -QuietMissingCore
+}
+
+# 6. Quickstart README
 $readme = @"
 OpenPointBlank - Client Binaries (Distribute_$Locale | Win32)
 =============================================================
@@ -100,8 +123,11 @@ How to use:
 1. Back up your existing Point Blank client folder.
 2. Copy all files from this folder into your Point Blank game directory
    (replacing PointBlank.exe and engine DLLs).
-3. Configure your local server IP (127.0.0.1:39190) in your client config / launcher.
-4. Launch PointBlank.exe (or PBConfig.exe first to adjust display settings).
+3. Double-click Generate_UserFileList.bat inside your Point Blank game directory
+   to regenerate UserFileList.dat with your Pack\*.i3Pack assets and compiled binaries.
+   (Copy the printed Client MD5 Key to your server Config.ini if MD5 check is enabled.)
+4. Configure your local server IP (127.0.0.1:39190) in your client config / launcher.
+5. Launch PointBlank.exe (or PBConfig.exe first to adjust display settings).
 "@
 [System.IO.File]::WriteAllText((Join-Path $outPath 'README_CLIENT.txt'), ($readme -replace "`r?`n", "`r`n"), $utf8NoBom)
 

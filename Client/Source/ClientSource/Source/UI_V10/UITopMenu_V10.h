@@ -42,9 +42,12 @@ private:
 			pNormalBtn = nullptr;
 		}
 
-		void SetPushed() { pNormalBtn->UnSelectedNormalState(); }
+		void SetPushed()
+		{
+			if (pNormalBtn != nullptr) pNormalBtn->UnSelectedNormalState();
+		}
 
-		bool GetPushed(void) { return pNormalBtn->isPushFlag(); }
+		bool GetPushed(void) { return (pNormalBtn != nullptr) ? pNormalBtn->isPushFlag() : false; }
 	};
 
 	i3::vector<PushButton> m_PushBtnList;

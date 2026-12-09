@@ -46,7 +46,7 @@ HBITMAP LoadBitmapFromMemory(void* pBuff, size_t buffSize)
 
 namespace
 {
-static void InitLoadingScreen()
+static bool InitLoadingScreen()
 {
 	::srand((unsigned int)::time(NULL));
 	i3::vector<LPCTSTR> vec_strPath; // 병맛같은 8배열 걷어내고 vector로 변경..
@@ -63,28 +63,43 @@ static void InitLoadingScreen()
 #if defined(LOCALE_RUSSIA)
 		// 디버깅에서 브레이크 팝업이 계속 떠서 Packing 사용하는 국가만 예외처리 하는 걸로...
 		openOK = xmlStream.Open("Gui/Loading/Unpackloading.packXML", STREAM_READ | STREAM_SHAREREAD);
-#endif
-
 		if (openOK == FALSE)
 		{
 			openOK = xmlStream.Open("Gui/Loading/Unpackloading.xml", STREAM_READ | STREAM_SHAREREAD);
 		}
+#else
+		openOK = xmlStream.Open("Gui/Loading/Unpackloading.xml", STREAM_READ | STREAM_SHAREREAD);
+		if (openOK == FALSE)
+		{
+			openOK = xmlStream.Open("Gui/Loading/Unpackloading.packXML", STREAM_READ | STREAM_SHAREREAD);
+		}
+#endif
 
 		if (openOK == FALSE)
 		{
-			I3PRINTLOG(I3LOG_FATAL, "initial BarImage Xml File Loading Failed..");
+			xmlStream.Close();
+			I3PRINTLOG(I3LOG_WARN,
+			           "Pre-loading splash XML not found (Gui/Loading/Unpackloading.xml); skipping splash screen.");
+			return false;
 		}
-		else
-		{
-			bool loadDoc =
-			    doc.LoadFile(&xmlStream); // 일단 편리하니까..쓰긴 했지만..써드파티 모듈은 웬만하면 건드리지 말라고..
-			I3ASSERT(loadDoc);            // -->  Assert 안에 실행파일 넣지 말라고 해도 말안듣는 사람은 퇴사했다....
-		}
+
+		bool loadDoc =
+		    doc.LoadFile(&xmlStream); // 일단 편리하니까..쓰긴 했지만..써드파티 모듈은 웬만하면 건드리지 말라고..
 		xmlStream.Close();
+
+		if (loadDoc == false)
+		{
+			I3PRINTLOG(I3LOG_WARN, "Pre-loading splash XML parse failed; skipping splash screen.");
+			return false;
+		}
 	}
 
 	TiXmlElement* pAnnounce = doc.FirstChildElement("ANNOUNCE");
-	I3ASSERT(pAnnounce != NULL);
+	if (pAnnounce == NULL)
+	{
+		I3PRINTLOG(I3LOG_WARN, "Pre-loading splash XML missing ANNOUNCE element; skipping splash screen.");
+		return false;
+	}
 
 	TiXmlElement* pImage = pAnnounce->FirstChildElement("IMAGE");
 
@@ -109,7 +124,10 @@ static void InitLoadingScreen()
 
 		if (openOK == FALSE)
 		{
-			I3PRINTLOG(I3LOG_FATAL, "initial Bar Loading Failed..");
+			stream.Close();
+			I3PRINTLOG(I3LOG_WARN, "Pre-loading splash image '%s' not found; skipping splash screen.",
+			           vec_strPath[idx]);
+			return false;
 		}
 		else
 		{
@@ -118,10 +136,16 @@ static void InitLoadingScreen()
 			stream.Read(buff, fileSize);
 			stream.Close();
 			g_hBitmap = LoadBitmapFromMemory(buff, fileSize);
-			I3ASSERT(g_hBitmap != NULL);
-
 			delete[] buff;
+
+			if (g_hBitmap == nullptr)
+			{
+				I3PRINTLOG(I3LOG_WARN, "Pre-loading splash bitmap creation failed; skipping splash screen.");
+				return false;
+			}
 		}
+
+		return true;
 
 		//g_hBitmap = (HBITMAP)LoadImage(g_hInstance, vec_strPath[idx], IMAGE_BITMAP, 0, 0, LR_LOADFROMFILE);
 		//I3ASSERT(g_hBitmap != NULL);
@@ -129,7 +153,8 @@ static void InitLoadingScreen()
 	else
 	{
 		g_hBitmap = NULL;
-		I3ASSERT_0;
+		I3PRINTLOG(I3LOG_WARN, "Pre-loading splash XML has no IMAGE entries; skipping splash screen.");
+		return false;
 	}
 }
 
@@ -229,7 +254,10 @@ DWORD WINAPI ThreadProc(LPVOID lpParam)
 
 void LoadingState::CreatePreLoadingScreen()
 {
-	InitLoadingScreen();
+	if (!InitLoadingScreen() || g_hBitmap == nullptr)
+	{
+		return;
+	}
 
 	DWORD dwThreadID = 0;
 	g_hThread = ::CreateThread(NULL, 0, ThreadProc, NULL, 0, &dwThreadID);
@@ -237,16 +265,31 @@ void LoadingState::CreatePreLoadingScreen()
 
 void LoadingState::DestroyPreLoadingScreen()
 {
+	if (g_Hwnd == NULL)
+	{
+		return;
+	}
+
 	::ShowWindow(g_Hwnd, SW_HIDE);
 	PostMessage(g_Hwnd, WM_CLOSE, 0, 0);
 }
 
 void LoadingState::ShowPreLoadingScreen()
 {
+	if (g_Hwnd == NULL)
+	{
+		return;
+	}
+
 	::ShowWindow(g_Hwnd, SW_SHOW);
 }
 
 void LoadingState::HidePreLoadingScreen()
 {
+	if (g_Hwnd == NULL)
+	{
+		return;
+	}
+
 	::ShowWindow(g_Hwnd, SW_HIDE);
 }

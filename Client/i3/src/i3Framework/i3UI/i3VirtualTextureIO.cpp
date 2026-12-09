@@ -19,6 +19,78 @@ I3_CLASS_INSTANCE(i3VirtualTextureIO);
 
 namespace i3VTexImp
 {
+static void DecryptPBM(const UINT8* src, UINT8* dst, UINT32 size, const char* key)
+{
+	if (src == nullptr || dst == nullptr || size == 0 || key == nullptr) return;
+
+	UINT8 k[16];
+	i3mem::Copy(k, key, 16);
+	size_t keyLen = ::strlen(key);
+	for (size_t i = keyLen; i < 16; ++i)
+	{
+		k[i] = static_cast<UINT8>(((size + i) % 255) + 1);
+	}
+
+	const UINT8 L = static_cast<UINT8>(size);
+	for (UINT32 i = 0; i < size; ++i)
+	{
+		const UINT8 s = src[i];
+		const UINT8 I = static_cast<UINT8>(i);
+		UINT8 c = 0;
+		switch (i & 0x0F)
+		{
+		case 0:
+			c = static_cast<UINT8>(s - k[0]);
+			break;
+		case 1:
+			c = static_cast<UINT8>(s - I - k[1]);
+			break;
+		case 2:
+			c = static_cast<UINT8>(s - k[2] + I);
+			break;
+		case 3:
+			c = static_cast<UINT8>(s - k[3] - L + I);
+			break;
+		case 4:
+			c = static_cast<UINT8>(s - I - k[4] + L);
+			break;
+		case 5:
+			c = static_cast<UINT8>(s - k[5] - L);
+			break;
+		case 6:
+			c = static_cast<UINT8>(s - k[6] + L);
+			break;
+		case 7:
+			c = static_cast<UINT8>((s ^ L) - k[7]);
+			break;
+		case 8:
+			c = static_cast<UINT8>((s ^ I) - k[8]);
+			break;
+		case 9:
+			c = static_cast<UINT8>((static_cast<UINT8>(L - I) ^ s) - k[9]);
+			break;
+		case 10:
+			c = static_cast<UINT8>(s - (I ^ L) - k[10]);
+			break;
+		case 11:
+			c = static_cast<UINT8>((I ^ L) + s - k[11]);
+			break;
+		case 12:
+			c = static_cast<UINT8>((s ^ I ^ L) - k[12]);
+			break;
+		case 13:
+			c = static_cast<UINT8>(s - I - k[13] - L);
+			break;
+		case 14:
+			c = static_cast<UINT8>(s - k[14] + I + L);
+			break;
+		case 15:
+			c = static_cast<UINT8>((static_cast<UINT8>(L + I) ^ s) - k[15]);
+			break;
+		}
+		dst[i] = static_cast<UINT8>(c ^ static_cast<UINT8>(i + 1));
+	}
+}
 
 I3VT_IOREQ* ResizeQueueBuffer(i3::vector<I3VT_IOREQ*>& inoutQueue)
 {
@@ -163,8 +235,8 @@ I3VT_REQ_HNDL i3VirtualTextureIO::ReqLoad(I3VT_IOHANDLE* hndl, UINT64 offset, UI
 
 	// 파일 사이즈 검증
 #if defined(I3_DEBUG)
-	DWORD high, low;
-	low = ::GetFileSize(hndl, &high);
+	DWORD high = 0, low = 0;
+	low = ::GetFileSize(hndl->m_hFile, &high);
 	UINT64 size = (UINT64)low | ((UINT64)high << 32);
 	I3ASSERT(offset + sz <= size);
 #endif
@@ -345,6 +417,12 @@ bool i3VirtualTextureIO::_WaitForCompletion(void)
 			}
 
 			//	pReq->m_bReadEnd = true;
+		}
+
+		if (pReq->m_bRead && pInfo->m_bEncrypted == 1)
+		{
+			i3VTexImp::DecryptPBM(reinterpret_cast<const UINT8*>(pReq->m_pBuffer),
+			                      reinterpret_cast<UINT8*>(pReq->m_pBuffer), pReq->m_Size, pInfo->m_szKey);
 		}
 
 		if (pReq->m_pCache != nullptr)

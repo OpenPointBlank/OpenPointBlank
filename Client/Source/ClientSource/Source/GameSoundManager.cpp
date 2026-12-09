@@ -2175,7 +2175,12 @@ void CGameSoundManager::InitWeaponKillSound()
 #if defined(I3_DEBUG)
 		if (pRes == nullptr)
 		{
+#ifdef BREAK_LOAD_SOUND
 			I3PRINTLOG(I3LOG_FATAL, "Cannot find sound file %s", g_pWeaponInfoDataBase->GetWeaponSkillSoundFileName(i));
+#else
+			I3PRINTLOG(I3LOG_NOTICE, "Cannot find sound file %s",
+			           g_pWeaponInfoDataBase->GetWeaponSkillSoundFileName(i));
+#endif
 		}
 #endif
 	}
@@ -2393,7 +2398,11 @@ void CGameSoundManager::InitWeapon_C4StateSnd()
 #if defined(I3_DEBUG)
 			if (pRes == nullptr)
 			{
+#ifdef BREAK_LOAD_SOUND
 				I3PRINTLOG(I3LOG_FATAL, "Cannot find sound file %s", s_WeaponState_C4SoundName[i]);
+#else
+				I3PRINTLOG(I3LOG_NOTICE, "Cannot find sound file %s", s_WeaponState_C4SoundName[i]);
+#endif
 			}
 #endif
 		}
@@ -2412,7 +2421,11 @@ void CGameSoundManager::InitAnnounceSnd()
 #if defined(I3_DEBUG)
 			if (pRes == nullptr)
 			{
+#ifdef BREAK_LOAD_SOUND
 				I3PRINTLOG(I3LOG_FATAL, "Cannot find sound file %s", s_AnnounceSoundName[i]);
+#else
+				I3PRINTLOG(I3LOG_NOTICE, "Cannot find sound file %s", s_AnnounceSoundName[i]);
+#endif
 			}
 #endif
 		}
@@ -2433,7 +2446,11 @@ void CGameSoundManager::InitRadioMessage()
 #if defined(I3_DEBUG)
 				if (pRes == nullptr)
 				{
+#ifdef BREAK_LOAD_SOUND
 					I3PRINTLOG(I3LOG_FATAL, "Cannot find sound file %s", s_RadioMessage[i][j]);
+#else
+					I3PRINTLOG(I3LOG_NOTICE, "Cannot find sound file %s", s_RadioMessage[i][j]);
+#endif
 				}
 #endif
 			}
@@ -2480,7 +2497,11 @@ void CGameSoundManager::InitRouletteShopSound(void)
 #if defined(I3_DEBUG)
 			if (pRes == nullptr)
 			{
+#ifdef BREAK_LOAD_SOUND
 				I3PRINTLOG(I3LOG_FATAL, "Cannot find sound file %s", s_RouletteSoundName[i]);
+#else
+				I3PRINTLOG(I3LOG_NOTICE, "Cannot find sound file %s", s_RouletteSoundName[i]);
+#endif
 			}
 #endif
 		}
@@ -2499,7 +2520,11 @@ void CGameSoundManager::InitLotterySound(void)
 #if defined(I3_DEBUG)
 			if (pRes == nullptr)
 			{
+#ifdef BREAK_LOAD_SOUND
 				I3PRINTLOG(I3LOG_FATAL, "Cannot find sound file %s", s_LotterySoundName[i]);
+#else
+				I3PRINTLOG(I3LOG_NOTICE, "Cannot find sound file %s", s_LotterySoundName[i]);
+#endif
 			}
 #endif
 		}

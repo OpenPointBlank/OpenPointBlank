@@ -2096,23 +2096,21 @@ INT32 CUserSession::_CharChangeEquipment(PACKET_CHAR_CHANGE_EQUIP_REQ* pPacket)
 				INVEN_BUFFER* pInvenBuffer = m_Inventory.GetItemByWareDBIdx(TItemDBIdx);
 				if (NULL == pInvenBuffer)
 				{
-					return EVENT_ERROR_EQUIPMENT_NOT_EXIST_INVENTORY;
+					if (EquipIdx <= CHAR_EQUIPMENT_CHARA)
+					{
+						return EVENT_ERROR_EQUIPMENT_NOT_EXIST_INVENTORY;
+					}
+					if (!(TItemDBIdx & DEFAULT_ITEM_DBIDX_MIN))
+					{
+						return EVENT_ERROR_EQUIPMENT_NOT_EXIST_INVENTORY;
+					}
+					if (TItemID < DEFAULT_PARTS_ITEM_ID_MIN)
+					{
+						return EVENT_ERROR_EQUIPMENT_NOT_EXIST_INVENTORY;
+					}
 
-					//if( EquipIdx <= CHAR_EQUIPMENT_CHARA)
-					//{
-					//	return EVENT_ERROR_EQUIPMENT_WRONG_DB_IDX;
-					//}
-					//if( !( TItemDBIdx & DEFAULT_ITEM_DBIDX_MIN ) )
-					//{
-					//	return EVENT_ERROR_EQUIPMENT_WRONG_DB_IDX;
-					//}
-					//if( TItemID < DEFAULT_PARTS_ITEM_ID_MIN )
-					//{
-					//	return EVENT_ERROR_EQUIPMENT_WRONG_DB_IDX;
-					//}
-
-					//// 기본 지급 파츠는 통과.
-					//continue;
+					// 기본 지급 파츠는 통과.
+					continue;
 				}
 
 				// d

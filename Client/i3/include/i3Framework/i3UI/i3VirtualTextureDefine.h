@@ -88,6 +88,7 @@ struct ALIGN4 I3VT_TEXINFO
 	UINT32 m_LastUsed = 0;
 	bool m_bBlockAutoTrashTex = false;
 	bool m_bBlankTexture = false;
+	bool m_bEncrypted = false;
 
 	void CopyFromFile(const I3VT_TEXINFO_FILE* pSrc)
 	{
@@ -208,6 +209,8 @@ struct I3VT_IOHANDLE
 	INT32 m_idxSubset = 0;
 	__HANDLE_TYPE m_hFile = nullptr;
 	UINT64 m_LastDataOffset = 0;
+	UINT8 m_bEncrypted = 0;
+	char m_szKey[17] = {0};
 #if defined(I3_DEBUG)
 	char m_szPath[MAX_PATH] = {0}; // 나중에 i3::rc_string으로 교체..(그때는 MemAlloc때문에 신경써야함)
 #endif

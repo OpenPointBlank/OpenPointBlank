@@ -541,6 +541,7 @@ void UIHudGameResult::update_clan_mark(const i3::vector<ResultState::UserInform>
 {
 	for (size_t i = 0; i < TEAM_COUNT; ++i)
 	{
+		if (team_list_view[i] == nullptr) continue;
 		size_t size = list[i].size();
 		for (size_t j = 0; j < size; ++j)
 		{

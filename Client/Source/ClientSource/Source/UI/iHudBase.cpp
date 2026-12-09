@@ -37,7 +37,7 @@ void FrameList::add(i3UIScene* p, const char* n)
 
 void FrameList::add(i3UIFrameWnd* p)
 {
-	p->EnableCtrl(false);
+	if (p != nullptr) p->EnableCtrl(false);
 	m_list.push_back(p);
 }
 
@@ -45,30 +45,38 @@ void FrameList::show()
 {
 	struct Fn
 	{
-		void operator()(i3UIFrameWnd* p) { p->EnableCtrl(true); }
+		void operator()(i3UIFrameWnd* p)
+		{
+			if (p != nullptr) p->EnableCtrl(true);
+		}
 	};
 	std::for_each(m_list.begin(), m_list.end(), Fn());
 }
 
 void FrameList::show(size_t idx)
 {
+	if (idx >= m_list.size()) return;
 	i3UIFrameWnd* p = m_list[idx];
-	p->EnableCtrl(true);
+	if (p != nullptr) p->EnableCtrl(true);
 }
 
 void FrameList::hide()
 {
 	struct Fn
 	{
-		void operator()(i3UIFrameWnd* p) { p->EnableCtrl(false); }
+		void operator()(i3UIFrameWnd* p)
+		{
+			if (p != nullptr) p->EnableCtrl(false);
+		}
 	};
 	std::for_each(m_list.begin(), m_list.end(), Fn());
 }
 
 void FrameList::hide(size_t idx)
 {
+	if (idx >= m_list.size()) return;
 	i3UIFrameWnd* p = m_list[idx];
-	p->EnableCtrl(false);
+	if (p != nullptr) p->EnableCtrl(false);
 }
 
 const i3UIFrameWnd* FrameList::getFrameWnd(size_t idx) const

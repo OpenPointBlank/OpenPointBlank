@@ -150,8 +150,9 @@ void UIFloatChat_V10::OnLoadAllScenes()
 	m_pFrameWnd = (i3UIFrameWnd*)pScene->FindChildByName("i3UIFrameWnd");
 	I3ASSERT(m_pFrameWnd != nullptr);
 
-	i3UITab* pTab = (i3UITab*)pScene->FindChildByName("i3UITab");
-	I3ASSERT(pTab);
+	// Unused in redesigned V10 chat scene (m_pFrameResizer->BindFrameWnd below is disabled)
+	// i3UITab* pTab = (i3UITab*)pScene->FindChildByName("i3UITab");
+	// I3ASSERT(pTab);
 
 	//m_pFrameResizer->BindFrameWnd( m_pFrameWnd, getY( m_pFrameWnd->getSize()) - (pTab->getHeight()+getY(pTab->getPos())), nullptr, sMaximizeDone, UI_SIZESTYLE_MOVEBOTTOM);
 

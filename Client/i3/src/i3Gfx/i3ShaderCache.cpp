@@ -371,12 +371,13 @@ i3Shader* i3ShaderCache::Instanciate(i3ShaderCode* pCode)
 	// pShader->getISSVersion() : Cache.i3GL 파일에 들어있는 바이너리 데이터 버전.
 	// GetRequestedISSVersion() : 엔진소스 코드에 박혀있는 셰이더 캐시 버전.
 	// 결론적으로 Cache.i3GL 파일의 셰이더 바이너리 데이터를 새로 갱신하려면 엔진의 셰이더 캐시 버전을 높이면 된다.
-	if (pShader->getISSVersion() < GetRequestedISSVersion())
+	if (pShader->getISSVersion() < GetRequestedISSVersion() && pShader->isRebuildFailed() == false)
 	{
 		// 이 Shader는 새로 Build해야 하는 놈이다.
-		pShader->Rebuild();
-
-		m_bModified = true;
+		if (pShader->Rebuild())
+		{
+			m_bModified = true;
+		}
 	}
 
 	// 만약 성능이 문제가 되어 Shader를 Validate하지 못했던 shader라면
@@ -546,14 +547,15 @@ i3Shader* i3ShaderCache::LoadShader(const char* pszPath, I3G_SHADER_VERSION vers
 
 	if (pShader != nullptr)
 	{
-		if (pShader->getISSVersion() < GetRequestedISSVersion())
+		if (pShader->getISSVersion() < GetRequestedISSVersion() && pShader->isRebuildFailed() == false)
 		{
 			pShader->SetName(pszPath);
 			pShader->setTargetGPU(target);
-			pShader->Rebuild();
-
-			s_pShaderCache->m_bModified = true;
-			s_pShaderCache->FlushCacheFile();
+			if (pShader->Rebuild())
+			{
+				s_pShaderCache->m_bModified = true;
+				s_pShaderCache->FlushCacheFile();
+			}
 		}
 	}
 	else

@@ -90,7 +90,7 @@ void ClientTCPSocket::__Parse_Inventory_Enter(i3NetworkPacket* pPacket)
 	if (EV_SUCCESSED(i32Result))
 	{
 		UserInfoContext::i()->SetInvenServerTime(nReturnCode);
-		GameEventReceiver::i()->PushReceivedGameEvent(EVENT_ENTER_INVENTORY, nReturnCode);
+		GameEventReceiver::i()->PushReceivedGameEvent(EVENT_ENTER_INVENTORY, EVENT_ERROR_SUCCESS);
 	}
 	else
 	{
@@ -103,7 +103,7 @@ void ClientTCPSocket::__Parse_Inventory_Enter(i3NetworkPacket* pPacket)
 	UINT32 nReturnCode;
 	pPacket->ReadData(&nReturnCode, sizeof(UINT32));
 	UserInfoContext::i()->SetInvenServerTime(nReturnCode);
-	GameEventReceiver::i()->PushReceivedGameEvent(EVENT_ENTER_INVENTORY, nReturnCode);
+	GameEventReceiver::i()->PushReceivedGameEvent(EVENT_ENTER_INVENTORY, EVENT_ERROR_SUCCESS);
 }
 #endif
 

@@ -76,7 +76,7 @@
 
 // ***
 #ifdef NC_BUILD
-#define WINDOW_MODE_DISABLE // Window Mode사용불가능
+//#define WINDOW_MODE_DISABLE // Window Mode사용불가능
 #define CHECK_CORE_FILE_MD5
 #endif
 

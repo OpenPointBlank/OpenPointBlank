@@ -30,16 +30,25 @@ UIHudGameResult_V10::~UIHudGameResult_V10()
 
 void UIHudGameResult_V10::InitializeAtLoad(i3UIScene* pScene)
 {
-	iHudBase::AddFrameWnd(pScene, "i3UIFrameWnd7");
-
 	result::state result_state = result::rs_end;
 
 	bool isctr1 = i3::generic_is_iequal(pScene->getScriptFile(), i3::string("script\\pbre_game_round_result.lua"));
 
 	if (isctr1 == true) result_state = result::rs_round;
 
-	team_list_view[result_state][TEAM_RED] = FindControl<i3UIListView_Box*>(pScene, "i3UIListView_Red");
-	team_list_view[result_state][TEAM_BLUE] = FindControl<i3UIListView_Box*>(pScene, "i3UIListView_Blue");
+	i3UIFrameWnd* pRootFrame = static_cast<i3UIFrameWnd*>(pScene->FindChildByName("i3UIFrameWnd7"));
+	if (pRootFrame == nullptr) pRootFrame = FindControl<i3UIFrameWnd*>(pScene, "Result_Frame");
+	iHudBase::AddFrameWnd(pRootFrame);
+
+	team_list_view[result_state][TEAM_RED] =
+	    static_cast<i3UIListView_Box*>(pScene->FindChildByName("i3UIListView_Red"));
+	if (team_list_view[result_state][TEAM_RED] == nullptr)
+		team_list_view[result_state][TEAM_RED] = FindControl<i3UIListView_Box*>(pScene, "Red_UserList");
+
+	team_list_view[result_state][TEAM_BLUE] =
+	    static_cast<i3UIListView_Box*>(pScene->FindChildByName("i3UIListView_Blue"));
+	if (team_list_view[result_state][TEAM_BLUE] == nullptr)
+		team_list_view[result_state][TEAM_BLUE] = FindControl<i3UIListView_Box*>(pScene, "Blue_UserList");
 
 	//result::win_count
 	win_count[result_state].text[TEAM_RED] = FindControl<i3UIStaticText*>(pScene, "i3UIStaticTextRed");
@@ -182,12 +191,16 @@ void UIHudGameResult_V10::update_result_date(result::state state)
 			{
 				MCardQuest* pMCardQuest = pMCard->GetMCardQuest(i);
 				if (!pMCardQuest) break;
-				((i3UIStaticText*)QuestMatArray[i * 2])->SetText(pMCardQuest->GetCurrHUDDesc(false));
-				if (pMCardQuest->GetCurrCompleteCount_OnBattle() >=
-				    pMCardQuest->GetMCardQuestInfo()->m_TargetCompleteCount)
-					((i3UIImageBox*)QuestMatArray[i * 2 + 1])->SetVisible(true);
-				else
-					((i3UIImageBox*)QuestMatArray[i * 2 + 1])->SetVisible(false);
+				if (QuestMatArray[i * 2] != nullptr)
+					((i3UIStaticText*)QuestMatArray[i * 2])->SetText(pMCardQuest->GetCurrHUDDesc(false));
+				if (QuestMatArray[i * 2 + 1] != nullptr)
+				{
+					if (pMCardQuest->GetCurrCompleteCount_OnBattle() >=
+					    pMCardQuest->GetMCardQuestInfo()->m_TargetCompleteCount)
+						((i3UIImageBox*)QuestMatArray[i * 2 + 1])->SetVisible(true);
+					else
+						((i3UIImageBox*)QuestMatArray[i * 2 + 1])->SetVisible(false);
+				}
 			}
 		}
 

@@ -95,6 +95,7 @@ size_t _ParseNationFile(size_t& RefIndex)
 #endif
 		goto ExitLabel;
 	}
+	I3PRINTLOG(I3LOG_NOTICE, "_ParseNationFile opened '%s' (size=%u)", szNationPath, kStringStream.GetSize());
 
 	int nLineCount = 1;
 	bool bContinue = true;
@@ -103,12 +104,12 @@ size_t _ParseNationFile(size_t& RefIndex)
 	RefIndex = 0;
 	while (bContinue)
 	{
-		char szBuffer[2048];
+		char szBuffer[2048] = {};
 
 		UINT32 uStringReaded = kStringStream.ReadLine(szBuffer, _countof(szBuffer));
-		if (uStringReaded == 0)
+		if (uStringReaded == STREAM_ERR || uStringReaded == 0)
 		{
-			if (kStringStream.GetLastError() != i3Stream::STREAM_EOS)
+			if (uStringReaded == STREAM_ERR || kStringStream.GetLastError() != i3Stream::STREAM_EOS)
 			{
 				// ERROR
 				I3PRINTLOG(I3LOG_FATAL, "Failed to read nation from file. (line = %d) ( file = %s )", nLineCount,
@@ -122,7 +123,11 @@ size_t _ParseNationFile(size_t& RefIndex)
 		}
 		else
 		{
-			if (strlen(szBuffer) == 0) continue;
+			if (strlen(szBuffer) == 0)
+			{
+				++nLineCount;
+				continue;
+			}
 		}
 
 		if (bContinue)
@@ -148,11 +153,15 @@ size_t _ParseNationFile(size_t& RefIndex)
 				SERVICECOUNTRY Country;
 				Country._index = RetMaxIndex;
 				i3::generic_string_copy(Country._countryName, NationString);
-				i3UI::getCountryList()->push_back(Country);
+				if (i3::vector<SERVICECOUNTRY>* pCountryList = i3UI::getCountryList())
+				{
+					pCountryList->push_back(Country);
+				}
 
 				++RetMaxIndex;
 			}
 		}
+		++nLineCount;
 	}
 
 ExitLabel:
@@ -165,11 +174,15 @@ bool LocaleValue::Init()
 	size_t MaxCount = 0;
 	size_t Index;
 	{
+		I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init _ParseNationFile >>>");
 		MaxCount = _ParseNationFile(Index);
+		I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init _ParseNationFile <<< (Index=%u, MaxCount=%u)", (unsigned int)Index,
+		           (unsigned int)MaxCount);
 
 		if (Index == size_t(-1))
 		{
 			I3PRINTLOG(I3LOG_FATAL, "Not Found Nation File!");
+			return false;
 		}
 
 		i3Registry::Set_LoadStamp(false); //Stamp 데이터를 읽지 않는다.
@@ -180,7 +193,9 @@ bool LocaleValue::Init()
 		i3RegistrySet RegFile;
 		RegFile.SetCodePage(GetCodePage());
 
+		I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init LoadRegistrySet 1 >>>");
 		INT32 nReadBytes = RegFile.LoadRegistrySet("config/LocaleValue.pef", REGISTRY_FILE_BINARY);
+		I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init LoadRegistrySet 1 <<< (%d)", nReadBytes);
 		if (nReadBytes == STREAM_ERR)
 		{
 			I3PRINTLOG(
@@ -202,6 +217,11 @@ bool LocaleValue::Init()
 	}
 
 	i3RegKey* regKey = (i3RegKey*)i3TreeNode::FindNodeByName(s_RegKeyList[0], "LocaleValue");
+	if (!regKey)
+	{
+		I3PRINTLOG(I3LOG_FATAL, "Missing LocaleValue key in LocaleValue.pef");
+		return false;
+	}
 
 	_SpreadRegistry(regKey, "");
 
@@ -210,8 +230,21 @@ bool LocaleValue::Init()
 		i3RegistrySet RegFile;
 		i3Registry::Set_LocationIndex(0, MaxCount);
 
-		RegFile.LoadRegistrySet("config/LocaleValue.pef", REGISTRY_FILE_BINARY);
+		I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init LoadRegistrySet 2 >>>");
+		INT32 nFontReadBytes = RegFile.LoadRegistrySet("config/LocaleValue.pef", REGISTRY_FILE_BINARY);
+		I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init LoadRegistrySet 2 <<< (%d)", nFontReadBytes);
+		if (nFontReadBytes == STREAM_ERR)
+		{
+			I3PRINTLOG(I3LOG_FATAL, "Failed to reload LocaleValue.pef");
+			return false;
+		}
+
 		regKey = (i3RegKey*)i3TreeNode::FindNodeByName(RegFile.getRoot(), "LocaleValue");
+		if (!regKey)
+		{
+			I3PRINTLOG(I3LOG_FATAL, "Missing LocaleValue key on reload [ LocaleValue.pef ]");
+			return false;
+		}
 
 		i3RegArray* pData;
 		i3::string FieldName;
@@ -228,7 +261,10 @@ bool LocaleValue::Init()
 				i3::rc_wstring str;
 				i3::string temp;
 				INT32 value;
-				for (int j = 0; j < (int)i3UI::getCountryList()->size(); j++)
+				const int countryCount = (int)i3UI::getCountryList()->size();
+				const int entryCount = (int)vecData.size();
+				const int loopCount = countryCount < entryCount ? countryCount : entryCount;
+				for (int j = 0; j < loopCount; j++)
 				{
 					if (FieldName == "_Font")
 					{
@@ -253,6 +289,7 @@ bool LocaleValue::Init()
 	}
 
 	i3Registry::Set_LocationIndex(Index, MaxCount);
+	I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init <<<");
 
 	return true;
 }

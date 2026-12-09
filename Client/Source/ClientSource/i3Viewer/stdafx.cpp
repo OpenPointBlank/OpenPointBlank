@@ -71,8 +71,8 @@ void __startlog(LPCTSTR processName)
 	i3Error::SetChannel(I3LOG_VIEWER, I3ERR_CHN_FILE);
 	i3Error::SetChannel(I3LOG_DEFALUT, I3ERR_CHN_FILE);
 
-#if defined(I3_DEBUG) || defined(I3_RELEASE_PROFILE) //???????????????????
-	i3Error::SetChannel(I3LOG_WARN, I3ERR_CHN_DEBUG | I3ERR_CHN_FILE | I3ERR_CHN_CALLBACK);
+#if defined(I3_DEBUG) || defined(I3_RELEASE_PROFILE)
+	i3Error::SetChannel(I3LOG_WARN, I3ERR_CHN_DEBUG | I3ERR_CHN_FILE);
 	i3Error::SetChannel(I3LOG_FATAL, I3ERR_CHN_DEBUG | I3ERR_CHN_CALLBACK | I3ERR_CHN_FILE);
 #else
 	i3Error::SetChannel(I3LOG_WARN, I3ERR_CHN_DEBUG | I3ERR_CHN_FILE);

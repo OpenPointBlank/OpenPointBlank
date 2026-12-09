@@ -266,6 +266,40 @@ BOOL i3NetworkClientSocket::_Create(UINT32 ui32IP, UINT16 ui16Port, CallbackRout
 		return FALSE;
 	}
 
+	char szConnectIP[64] = {0};
+	DWORD dwLen = ::GetEnvironmentVariableA("PB_CONNECT_IP", szConnectIP, sizeof(szConnectIP));
+	if (dwLen == 0 || szConnectIP[0] == '\0')
+	{
+		HANDLE hCfg = ::CreateFileA("ConnectIP.txt", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+		                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hCfg != INVALID_HANDLE_VALUE)
+		{
+			DWORD dwRead = 0;
+			if (::ReadFile(hCfg, szConnectIP, sizeof(szConnectIP) - 1, &dwRead, NULL) && dwRead > 0)
+			{
+				szConnectIP[dwRead] = '\0';
+				for (DWORD k = 0; k < dwRead; ++k)
+				{
+					if (szConnectIP[k] == '\r' || szConnectIP[k] == '\n' || szConnectIP[k] == ' ' ||
+					    szConnectIP[k] == '\t')
+					{
+						szConnectIP[k] = '\0';
+						break;
+					}
+				}
+			}
+			::CloseHandle(hCfg);
+		}
+	}
+	if (szConnectIP[0] != '\0')
+	{
+		UINT32 ui32OverrideIP = ::inet_addr(szConnectIP);
+		if (INADDR_NONE != ui32OverrideIP && ui32IP == ::inet_addr("127.0.0.1"))
+		{
+			ui32IP = ui32OverrideIP;
+		}
+	}
+
 	// 서버 접속
 	struct sockaddr_in serverAddr;
 	i3mem::FillZero(&serverAddr, sizeof(serverAddr));

@@ -185,7 +185,8 @@ struct ALIGN4 I3VT_VTEXIMAGE_HEADER
 	INT32 m_Height = 0;                   // 텍스쳐 높이	4
 	BOOL m_bBlockAutoTrashTex = FALSE;    //		4
 	INT32 m_ImageFileNameSize = 0;        //		4
-	UINT8 m_pad[128 - 24] = {0};          //		104
+	UINT8 m_bEncrypted = 0;               //		1
+	UINT8 m_pad[128 - 25] = {0};          //		103
 };
 }
 
@@ -345,6 +346,7 @@ bool i3VTFileFormatController_New::Open(const char* inputPath)
 			texInfo->m_X = 0; // pVTexList[i].m_X;		// Adjust과정을 통해 후처리함..
 			texInfo->m_Y = 0; // pVTexList[i].m_Y;		// Adjust과정을 통해 후처리함..
 			texInfo->m_bBlockAutoTrashTex = (header.m_bBlockAutoTrashTex != FALSE);
+			texInfo->m_bEncrypted = (header.m_bEncrypted != 0);
 
 
 			if (i3UI::getToolDevMode())
@@ -620,11 +622,19 @@ I3VT_IOHANDLE* i3VTFileFormatController_New::CreateFileHandle(
 
 	// 새로운 놈. 등록하자.
 	pInfo = (I3VT_IOHANDLE*)i3MemAlloc(sizeof(I3VT_IOHANDLE));
+	i3mem::FillZero(pInfo, sizeof(I3VT_IOHANDLE));
 	pInfo->m_idxSubset = idxTexInfo; //서브셋은 더이상 유지되지 않는다..union이라도 써서 멤버이름이라도 변경할까..
 	pInfo->m_hFile = nullptr;
 
 
 	I3VT_TEXINFO* pTexInfo = GetVTex()->getRefTexture(idxTexInfo);
+	pInfo->m_bEncrypted = pTexInfo->m_bEncrypted ? 1 : 0;
+	if (pInfo->m_bEncrypted)
+	{
+		i3MD5::Gen(const_cast<char*>(pTexInfo->m_strName.c_str()), static_cast<INT32>(pTexInfo->m_strName.size()),
+		           pInfo->m_szKey);
+		pInfo->m_szKey[16] = '\0';
+	}
 
 	const i3::rc_string& strName = pTexInfo->m_strName; // 원본이미지파일이라 확장자는 기존이미지형식..
 	                                                    // 신규확장자는 여기서 정해도 좋을것 같다..

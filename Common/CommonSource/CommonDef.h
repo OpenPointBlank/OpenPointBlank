@@ -3315,7 +3315,7 @@ struct URL_LIST
 
 //======================================================
 
-#if defined(_DEBUG)
+#if defined(_DEBUG) && defined(ENABLE_CONSOLE_LOGGER)
 #define _CONSOLELOG
 #endif
 

@@ -537,12 +537,19 @@ bool i3ShaderContext::Compile(const char* pszWorkPath, const char* pszFileName)
 	bCustomShader = true;
 	}*/
 
-	bool bBuildFile = true;
+	bool bBuildFile = false;
 
 #ifdef I3_DEBUG
-	bBuildFile = true; // HLSL 파일로 컴파일.
-#else
-	bBuildFile = false; // 셰이더 메모리 코드로 컴파일(릴리즈 모드에서는 HLSL 파일 배포하지 않기 때문).
+	if (pszWorkPath != nullptr && pszWorkPath[0] != '\0')
+	{
+		char szHLSLPath[MAX_PATH] = {0};
+		_snprintf_s(szHLSLPath, MAX_PATH, _TRUNCATE, "%s/%s", pszWorkPath, pszFileName);
+		const DWORD dwAttr = ::GetFileAttributesA(szHLSLPath);
+		if (dwAttr != INVALID_FILE_ATTRIBUTES && (dwAttr & FILE_ATTRIBUTE_DIRECTORY) == 0)
+		{
+			bBuildFile = true; // HLSL 파일로 컴파일.
+		}
+	}
 #endif
 
 	//#if defined( I3G_BINARY_SHADER)

@@ -151,9 +151,12 @@ UIFloatCharacterView::~UIFloatCharacterView()
 	m_pRepairBtn->EnableCtrl(false);
 
 	m_pPreCharaBtn = (i3UIButton*)pScene->FindChildByName("i3UIButtonPre");
-	I3ASSERT(m_pPreCharaBtn != nullptr);
 	m_pNextCharaBtn = (i3UIButton*)pScene->FindChildByName("i3UIButtonNext");
-	I3ASSERT(m_pNextCharaBtn != nullptr);
+	if (g_pEnvSet->IsBaseOnUIVersion_1_0() == false)
+	{
+		I3ASSERT(m_pPreCharaBtn != nullptr);
+		I3ASSERT(m_pNextCharaBtn != nullptr);
+	}
 
 	m_pTeamRedWnd = (i3UIFrameWnd*)pScene->FindChildByName("FrmTeamViewRed");
 	I3ASSERT(m_pTeamRedWnd != nullptr);
@@ -604,7 +607,7 @@ void UIFloatCharacterView::_UpdateButtonVisible(REAL32 tm)
 			m_InterpolateTimeForBtnVisible = 1.f;
 		}
 
-		if (m_bChangeChara)
+		if (m_bChangeChara && m_pPreCharaBtn != nullptr && m_pNextCharaBtn != nullptr)
 		{
 			i3Color::Copy(&color, m_pPreCharaBtn->getColor());
 			color.a = (UINT8)(m_InterpolateTimeForBtnVisible * 255.f);
@@ -653,7 +656,7 @@ void UIFloatCharacterView::_UpdateButtonVisible(REAL32 tm)
 		{
 			m_InterpolateTimeForBtnVisible = 0.f;
 
-			if (m_pPreCharaBtn->isEnable() == true)
+			if (m_pPreCharaBtn != nullptr && m_pNextCharaBtn != nullptr && m_pPreCharaBtn->isEnable() == true)
 			{
 				m_pPreCharaBtn->EnableCtrl(false);
 				m_pNextCharaBtn->EnableCtrl(false);
@@ -668,7 +671,7 @@ void UIFloatCharacterView::_UpdateButtonVisible(REAL32 tm)
 		}
 		else
 		{
-			if (m_bChangeChara)
+			if (m_bChangeChara && m_pPreCharaBtn != nullptr && m_pNextCharaBtn != nullptr)
 			{
 				i3Color::Copy(&color, m_pPreCharaBtn->getColor());
 				color.a = (UINT8)(m_InterpolateTimeForBtnVisible * 255.f);

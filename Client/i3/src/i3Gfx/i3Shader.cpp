@@ -116,8 +116,9 @@ bool i3Shader::Create(const char* pszWorkDir, const char* pszFileName, UINT32 st
 	m_pCtx = i3ShaderContext::new_object();
 	m_pCtx->Bind(this);
 
-	if (m_pCtx->Compile(pszWorkDir, pszFileName))
+	if (m_pCtx->Compile(pszWorkDir, pszFileName) == false)
 	{
+		return false;
 	}
 
 	return true;
@@ -229,6 +230,32 @@ bool i3Shader::Rebuild(void)
 {
 	bool bResult;
 
+	// Preserve previously loaded/compiled bytecode so retail asset packs without
+	// HLSL sources (e.g. ISS v35 without HLSL.i3Pack) can safely fall back to it.
+	const UINT32 prevState = m_State;
+	const UINT32 prevISSVersion = m_ISSVersion;
+	const I3G_GPU_VENDOR prevTargetGPU = m_TargetGPU;
+	const bool bHadCachedData =
+	    (m_pData[I3G_SHADER_TYPE_VERTEX] != nullptr && m_pData[I3G_SHADER_TYPE_PIXEL] != nullptr);
+
+	char* prevData[I3G_SHADER_TYPE_MAX] = {nullptr};
+	UINT32 prevDataSize[I3G_SHADER_TYPE_MAX] = {0};
+	UINT16 prevVersionTable[I3G_SHADER_TYPE_MAX] = {0};
+
+	if (bHadCachedData)
+	{
+		for (INT32 i = 0; i < I3G_SHADER_TYPE_MAX; i++)
+		{
+			prevData[i] = m_pData[i];
+			prevDataSize[i] = m_DataSize[i];
+			prevVersionTable[i] = m_VersionTable[i];
+
+			m_pData[i] = nullptr;
+			m_DataSize[i] = 0;
+			m_VersionTable[i] = 0;
+		}
+	}
+
 	I3_SAFE_RELEASE(m_pCtx);
 
 	m_State = 0;
@@ -247,6 +274,34 @@ bool i3Shader::Rebuild(void)
 	else
 	{
 		bResult = Create(getShaderCode(), m_pszWorkDir, getStyle(), getRequestedVSVersion(), getRequestedPSVersion());
+	}
+
+	if (bResult == false && bHadCachedData)
+	{
+		I3_SAFE_RELEASE(m_pCtx);
+
+		for (INT32 i = 0; i < I3G_SHADER_TYPE_MAX; i++)
+		{
+			I3MEM_SAFE_FREE(m_pData[i]);
+			m_pData[i] = prevData[i];
+			m_DataSize[i] = prevDataSize[i];
+			m_VersionTable[i] = prevVersionTable[i];
+		}
+
+		m_State = (prevState & ~I3G_SHADER_STATE_ALL_VALIDATED) | I3G_SHADER_STATE_REBUILD_FAILED;
+		m_ISSVersion = prevISSVersion;
+		m_TargetGPU = prevTargetGPU;
+
+		I3PRINTLOG(I3LOG_WARN,
+		           "[SHADER] Rebuild failed for '%s' (ISS v%u < v%u); falling back to precompiled bytecode.", GetName(),
+		           prevISSVersion, i3ShaderCache::GetRequestedISSVersion());
+	}
+	else if (bHadCachedData)
+	{
+		for (INT32 i = 0; i < I3G_SHADER_TYPE_MAX; i++)
+		{
+			I3MEM_SAFE_FREE(prevData[i]);
+		}
 	}
 
 	//Validate( g_pRenderContext);

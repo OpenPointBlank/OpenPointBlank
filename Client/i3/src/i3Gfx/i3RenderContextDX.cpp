@@ -2633,6 +2633,8 @@ static IDirect3DVertexShader9* s_pOldVS = nullptr;
 
 inline void _syncShader(i3RenderContext* pRenderCtx, i3Shader* pShader, i3VertexArray* pVA)
 {
+	if (pShader == nullptr) return;
+
 	IDirect3DVertexShader9* pVS;
 	IDirect3DPixelShader9* pPS;
 	i3ShaderContext* pCtx = pShader->getContext();
@@ -4594,6 +4596,8 @@ void i3RenderContext::SelectShader(i3Shader* pReqShader, INT32 pass)
 				pShader = pReqShader;
 			else
 				pShader = m_pShaderCache->Instanciate(&code);
+
+			if (pShader == nullptr) return;
 
 			if (pShader != m_pCurShader)
 			{

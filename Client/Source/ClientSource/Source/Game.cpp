@@ -393,6 +393,11 @@ bool CreateGlobal()
 {
 	I3PRINTLOG(I3LOG_NOTICE, "CrateGlobal() Enter");
 
+#ifdef BUG_TRAP
+	SetupExceptionHandler();
+	BT_SetTerminate();
+#endif
+
 	if (!LocaleValue::Init())
 	{
 		I3PRINTLOG(I3LOG_NOTICE, "LocaleValue::Init() false");
@@ -419,12 +424,6 @@ bool CreateGlobal()
 		return false;
 	}
 	ApplyClientStringTable();
-
-
-#ifdef BUG_TRAP
-	SetupExceptionHandler();
-	BT_SetTerminate();
-#endif
 
 	MakeVersion();
 

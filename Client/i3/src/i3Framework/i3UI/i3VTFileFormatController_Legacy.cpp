@@ -882,6 +882,7 @@ I3VT_IOHANDLE* i3VTFileFormatController_Legacy::CreateFileHandle(
 
 	// 새로운 놈. 등록하자.
 	pInfo = (I3VT_IOHANDLE*)i3MemAlloc(sizeof(I3VT_IOHANDLE));
+	i3mem::FillZero(pInfo, sizeof(I3VT_IOHANDLE));
 
 	pInfo->m_idxSubset = idxSubset;
 	pInfo->m_hFile = nullptr;

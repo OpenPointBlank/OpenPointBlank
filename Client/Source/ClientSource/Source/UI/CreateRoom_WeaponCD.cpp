@@ -65,7 +65,15 @@ void CreateRoom_WeaponCD::UpdateforStage(CSI_STAGE* stage, bool firstupdate)
 
 bool CreateRoom_WeaponCD::ConfimRoomInfo(ROOM_INFO_ALL& info)
 {
+	if (m_pStage != nullptr && m_pStage->IsAiMode())
+	{
+		info._Basic._WeaponFlag = LOCK_BASIC;
+		return true;
+	}
+
 	info._Basic._WeaponFlag = GetLockAtLua();
+
+	if (m_pStage == nullptr) return true;
 
 	if (m_pStage->IsWeaponModeforWType(WEAPON_SNIPER_ONLY))
 	{
@@ -79,19 +87,36 @@ bool CreateRoom_WeaponCD::ConfimRoomInfo(ROOM_INFO_ALL& info)
 	{
 		info._Basic._WeaponFlag = SET_ROOM_BASIC_WEAPON_KNUCKLE(info._Basic._WeaponFlag);
 	}
+	else if (m_pStage->IsWeaponModeforWType(WEAPON_PISTOL_ONLY))
+	{
+		UNSETBIT(info._Basic._WeaponFlag, LOCK_PRIMARY);
+		SETBIT(info._Basic._WeaponFlag, LOCK_SECONDARY);
+	}
+	else if (m_pStage->IsWeaponModeforWType(WEAPON_RPG_ONLY))
+	{
+		info._Basic._WeaponFlag = SET_ROOM_BASIC_WEAPON_RPG7(info._Basic._WeaponFlag);
+	}
 
 	return true;
 }
 
 void CreateRoom_WeaponCD::WeaponCDUIUpdate()
 {
+	// UFV_1_5 uses inverted "restriction" checkboxes (0 = allowed, 1 = restricted);
+	// UFV_1_0 / UFV_1_1 / UFV_1_2 Lua scripts use "allowed" checkboxes (1 = allowed, 0 = restricted).
+	const bool bInvertedLimitUI = (g_pEnvSet != nullptr && g_pEnvSet->m_nUIVersion == UFV_1_5);
+
 	LuaState* L = _CallLuaFunction("setLimitWeapon");
-	i3Lua::PushInteger(L, m_limitatt.Primary == 0 ? 1 : 0);   // 주무기
-	i3Lua::PushInteger(L, m_limitatt.Secondary == 0 ? 1 : 0); // 보조무기
-	i3Lua::PushInteger(L, m_limitatt.Melee == 0 ? 1 : 0);     // 근접 무기
-	i3Lua::PushInteger(L, m_limitatt.Throw == 0 ? 1 : 0);     // 투척 무기
-	i3Lua::PushInteger(L, m_limitatt.RPG7 == 0 ? 1 : 0);      // RPG7
-	_EndLuaFunction(L, 5);
+	if (L != nullptr)
+	{
+		i3Lua::PushInteger(L, bInvertedLimitUI ? (m_limitatt.Primary == 0 ? 1 : 0) : m_limitatt.Primary); // 주무기
+		i3Lua::PushInteger(L,
+		                   bInvertedLimitUI ? (m_limitatt.Secondary == 0 ? 1 : 0) : m_limitatt.Secondary); // 보조무기
+		i3Lua::PushInteger(L, bInvertedLimitUI ? (m_limitatt.Melee == 0 ? 1 : 0) : m_limitatt.Melee);      // 근접 무기
+		i3Lua::PushInteger(L, bInvertedLimitUI ? (m_limitatt.Throw == 0 ? 1 : 0) : m_limitatt.Throw);      // 투척 무기
+		i3Lua::PushInteger(L, bInvertedLimitUI ? (m_limitatt.RPG7 == 0 ? 1 : 0) : m_limitatt.RPG7);        // RPG7
+		_EndLuaFunction(L, 5);
+	}
 
 	L = _CallLuaFunction("SpecialWeaponMode");
 	if (L != nullptr)
@@ -121,7 +146,7 @@ void CreateRoom_WeaponCD::SetLimits()
 	{
 		m_weaponMode = 3; // 주무기,보조무기 off
 	}
-	else if (m_pStage->IsWeaponModeforWType(WEAPON_SNIPER_ONLY))
+	else if (m_pStage->IsWeaponModeforWType(WEAPON_PISTOL_ONLY))
 	{
 		m_weaponMode = 4;
 	}
@@ -134,6 +159,7 @@ void CreateRoom_WeaponCD::SetLimits()
 UINT8 CreateRoom_WeaponCD::GetLockAtLua()
 {
 	//// 무기 제한
+	const bool bInvertedLimitUI = (g_pEnvSet != nullptr && g_pEnvSet->m_nUIVersion == UFV_1_5);
 	LuaState* L = nullptr;
 	m_LockWeapon = 0;
 
@@ -144,7 +170,10 @@ UINT8 CreateRoom_WeaponCD::GetLockAtLua()
 
 	{
 		L = _CallLuaFunction("isLimitPrimary");
-		if (UILua::ReturnLuaBoolean(L, 0) == false)
+		const bool bAllowPrimary = (L != nullptr) ? (bInvertedLimitUI ? (UILua::ReturnLuaBoolean(L, 0) == false)
+		                                                              : UILua::ReturnLuaBoolean(L, 0))
+		                                          : true;
+		if (bAllowPrimary)
 			SETBIT(m_LockWeapon, LOCK_PRIMARY);
 		else
 			UNSETBIT(m_LockWeapon, LOCK_PRIMARY);
@@ -152,7 +181,10 @@ UINT8 CreateRoom_WeaponCD::GetLockAtLua()
 
 	{
 		L = _CallLuaFunction("isLimitSecondary");
-		if (UILua::ReturnLuaBoolean(L, 0) == false)
+		const bool bAllowSecondary = (L != nullptr) ? (bInvertedLimitUI ? (UILua::ReturnLuaBoolean(L, 0) == false)
+		                                                                : UILua::ReturnLuaBoolean(L, 0))
+		                                            : true;
+		if (bAllowSecondary)
 			SETBIT(m_LockWeapon, LOCK_SECONDARY);
 		else
 			UNSETBIT(m_LockWeapon, LOCK_SECONDARY);
@@ -160,7 +192,10 @@ UINT8 CreateRoom_WeaponCD::GetLockAtLua()
 
 	{
 		L = _CallLuaFunction("isLimitThrow");
-		if (UILua::ReturnLuaBoolean(L, 0) == false)
+		const bool bAllowThrow = (L != nullptr) ? (bInvertedLimitUI ? (UILua::ReturnLuaBoolean(L, 0) == false)
+		                                                            : UILua::ReturnLuaBoolean(L, 0))
+		                                        : true;
+		if (bAllowThrow)
 			SETBIT(m_LockWeapon, LOCK_THROW);
 		else
 			UNSETBIT(m_LockWeapon, LOCK_THROW);
@@ -168,7 +203,10 @@ UINT8 CreateRoom_WeaponCD::GetLockAtLua()
 
 	{
 		L = _CallLuaFunction("isLimitRPG7");
-		if (UILua::ReturnLuaBoolean(L, 0) == false)
+		const bool bAllowRPG7 = (L != nullptr) ? (bInvertedLimitUI ? (UILua::ReturnLuaBoolean(L, 0) == false)
+		                                                           : UILua::ReturnLuaBoolean(L, 0))
+		                                       : false;
+		if (bAllowRPG7)
 			SETBIT(m_LockWeapon, LOCK_RPG7);
 		else
 			UNSETBIT(m_LockWeapon, LOCK_RPG7);

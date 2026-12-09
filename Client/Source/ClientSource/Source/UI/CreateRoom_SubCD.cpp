@@ -41,6 +41,7 @@ void CreateRoom_SubCD::InitData(bool isCreateRoom)
 
 void CreateRoom_SubCD::UpdateforStage(CSI_STAGE* stage, bool firstupdate)
 {
+	m_pStage = stage;
 	LuaState* L;
 
 	if (stage->IsAiMode())
@@ -132,6 +133,14 @@ void CreateRoom_SubCD::UpdateforStage(CSI_STAGE* stage, bool firstupdate)
 
 bool CreateRoom_SubCD::ConfimRoomInfo(ROOM_INFO_ALL& info)
 {
+	if (m_pStage != nullptr && m_pStage->IsAiMode())
+	{
+		info._Add._LockInterEnter = 0x00;
+		info._Add._LockTeamBalance = 2;
+		info._Basic._InfoFlag = SET_ROOM_INFO_ATK_DEF_AUTO_CHANGE(info._Basic._InfoFlag, 0);
+		return true;
+	}
+
 	info._Add._LockInterEnter = button[CR_PushButton::TYPE_JUMP_IN].GetValue();
 	info._Add._LockTeamBalance = button[CR_PushButton::TYPE_TEAM_BALANCE].GetValue();
 
