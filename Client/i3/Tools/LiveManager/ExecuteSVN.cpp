@@ -163,7 +163,7 @@ void Process_LogInfo(const i3::const_char_range& line_rng, i3::const_char_range&
 
 	i3::vector<i3::const_char_range> token_list;
 	token_list.reserve(3);
-	i3::strtok_fast(token_list, line_rng, '|');
+	i3::strtok_fast(token_list, line_rng, "|");
 
 	const size_t num_token = token_list.size();
 

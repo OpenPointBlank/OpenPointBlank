@@ -8,43 +8,48 @@
 #include <map>
 #include <set>
 #include <algorithm>
+#include <functional>
 
 namespace AIStateEdit
 {
 
-typedef std::set<std::string>								StrSet;
+typedef std::set<std::string> StrSet;
 
-template<class TKeyStr> 
-struct NoCaseMapLess : public std::binary_function<TKeyStr, TKeyStr, bool> 
-{         
-	template<class TCharType> 
-	static bool ToLowerCompare(const TCharType c1, const TCharType c2) 
-	{         
-		return tolower(c1) < tolower(c2); 
-	} 
+template <class TKeyStr> struct NoCaseMapLess
+{
+	typedef TKeyStr first_argument_type;
+	typedef TKeyStr second_argument_type;
+	typedef bool result_type;
 
-	struct NoCaseCompare : public std::binary_function< 
-		typename TKeyStr::value_type, typename TKeyStr::value_type, bool> 
-	{ 
-		bool operator() (typename const TKeyStr::value_type& a, 
-			typename const TKeyStr::value_type& b) const 
-		{ 
-			return ToLowerCompare(a, b); 
-		} 
-	}; 
+	template <class TCharType> static bool ToLowerCompare(const TCharType c1, const TCharType c2)
+	{
+		return tolower(c1) < tolower(c2);
+	}
 
-	bool operator() (const TKeyStr& c1, const TKeyStr& c2) const 
-	{ 
-		return lexicographical_compare(c1.begin(), c1.end(), c2.begin(), c2.end(), NoCaseCompare()); 
-	} 
-}; 
+	struct NoCaseCompare
+	{
+		typedef typename TKeyStr::value_type first_argument_type;
+		typedef typename TKeyStr::value_type second_argument_type;
+		typedef bool result_type;
+
+		bool operator()(const typename TKeyStr::value_type& a, const typename TKeyStr::value_type& b) const
+		{
+			return ToLowerCompare(a, b);
+		}
+	};
+
+	bool operator()(const TKeyStr& c1, const TKeyStr& c2) const
+	{
+		return std::lexicographical_compare(c1.begin(), c1.end(), c2.begin(), c2.end(), NoCaseCompare());
+	}
+};
 
 
 class LVI3AValBase
 {
 public:
 	enum EVALTYPE
-	{ 
+	{
 		EVAL_DEFAULT = 0,
 		EVAL_AISTATE_NAME = 1,
 		EVAL_MAX
@@ -57,7 +62,7 @@ protected:
 	LVI3AValBase(EVALTYPE type);
 
 private:
-	EVALTYPE							m_type;
+	EVALTYPE m_type;
 };
 
 
@@ -82,16 +87,15 @@ public:
 //
 
 struct AICtxTreeItem
-{	
+{
 	~AICtxTreeItem()
 	{
-		if(m_parent)
+		if (m_parent)
 		{
-			for(INT32 i=0; i<(INT32)m_parent->m_child.size(); i++)
+			for (INT32 i = 0; i < (INT32)m_parent->m_child.size(); i++)
 			{
-				if(m_parent->m_child[i] == this)
-					m_parent->m_child[i] = NULL;
-			}							
+				if (m_parent->m_child[i] == this) m_parent->m_child[i] = NULL;
+			}
 		}
 
 		DeleteChildNode();
@@ -99,9 +103,9 @@ struct AICtxTreeItem
 
 	void DeleteChildNode()
 	{
-		for(INT32 i=0; i<(INT32)m_child.size(); i++)
+		for (INT32 i = 0; i < (INT32)m_child.size(); i++)
 		{
-			if(m_child[i])
+			if (m_child[i])
 			{
 				delete m_child[i];
 				m_child[i] = NULL;
@@ -109,49 +113,49 @@ struct AICtxTreeItem
 		}
 	}
 
-	INT32								m_depth = 0;
-	std::string							m_name;
-	i3GameNode*							m_i3GameNode = nullptr;
+	INT32 m_depth = 0;
+	std::string m_name;
+	i3GameNode* m_i3GameNode = nullptr;
 
-	AICtxTreeItem*						m_parent = nullptr;
-	std::vector<AICtxTreeItem*>			m_child;
+	AICtxTreeItem* m_parent = nullptr;
+	std::vector<AICtxTreeItem*> m_child;
 };
 
 void RecursiveGenerateAICtxTree(i3GameNode* cur, AICtxTreeItem* lastStore);
 bool RecursiveAICtxTreeItemNameCheck(AICtxTreeItem* cur, std::vector<std::string>& path, INT32 curDepth);
-void RecursiveCollectAICtxTreeItem(std::vector<AICtxTreeItem*>& store, AICtxTreeItem* cur, 
-	std::vector<std::string>& path);
+void RecursiveCollectAICtxTreeItem(std::vector<AICtxTreeItem*>& store, AICtxTreeItem* cur,
+                                   std::vector<std::string>& path);
 
-typedef std::vector<AICtxTreeItem*>	AICtxTreeItemVec;
+typedef std::vector<AICtxTreeItem*> AICtxTreeItemVec;
 
 struct WeaponAI2AIState
 {
 	struct AIStateDat
 	{
-		void*								m_ai = nullptr; // i3AI
-		
+		void* m_ai = nullptr; // i3AI
+
 		struct AniSpec
 		{
-			void*							m_aiState = nullptr; // i3AIState
-			std::string						m_aniName;
-			std::string						m_aniNameinRes;
+			void* m_aiState = nullptr; // i3AIState
+			std::string m_aniName;
+			std::string m_aniNameinRes;
 		};
 
 		// key=AIState Name, val=AniSpec
-		typedef std::map<std::string, AniSpec, NoCaseMapLess<std::string> >	AIState2AniSpecMap;
-		AIState2AniSpecMap					m_mapAIState2AniSpec;
+		typedef std::map<std::string, AniSpec, NoCaseMapLess<std::string>> AIState2AniSpecMap;
+		AIState2AniSpecMap m_mapAIState2AniSpec;
 	};
-	
+
 	// key=AI, val=AIState
-	typedef std::map<std::string, AIStateDat, NoCaseMapLess<std::string> > AI2AIStateMap;
-	AI2AIStateMap 							m_mapAI2AIState;
+	typedef std::map<std::string, AIStateDat, NoCaseMapLess<std::string>> AI2AIStateMap;
+	AI2AIStateMap m_mapAI2AIState;
 };
 
 // key=weapon name, val=ai2aistate
-typedef std::map<std::string, WeaponAI2AIState, NoCaseMapLess<std::string> > WeaponName2AIMap;
+typedef std::map<std::string, WeaponAI2AIState, NoCaseMapLess<std::string>> WeaponName2AIMap;
 
 // key=weapon class, pair=weapon name pair i3AI
-typedef std::map<std::string, WeaponName2AIMap, NoCaseMapLess<std::string> > WeaponClassWeaponNameMap;
+typedef std::map<std::string, WeaponName2AIMap, NoCaseMapLess<std::string>> WeaponClassWeaponNameMap;
 
 
 struct WeaponClassScanData
@@ -159,10 +163,10 @@ struct WeaponClassScanData
 	void Reset();
 	void Analyze();
 
-	AICtxTreeItem								m_aiStateTree;
+	AICtxTreeItem m_aiStateTree;
 
-	WeaponClassWeaponNameMap					m_analyzed1PV;
-	WeaponClassWeaponNameMap					m_analyzed3PV;
+	WeaponClassWeaponNameMap m_analyzed1PV;
+	WeaponClassWeaponNameMap m_analyzed3PV;
 };
 
 

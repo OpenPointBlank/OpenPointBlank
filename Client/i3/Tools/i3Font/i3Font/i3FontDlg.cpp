@@ -2611,7 +2611,7 @@ BOOL Ci3FontDlg::OnMakei3FontCB(LPCTSTR szDir, LPCTSTR szFileName)
 	i3Font* pFont = NULL;
 
 	{
-		pFont = i3Font::NewObject();
+		pFont = i3Font::new_object();
 
 		if (!pFont->Create(LPCTSTR(m_stri3FntFile)))
 		{
@@ -2653,7 +2653,7 @@ void Ci3FontDlg::OnBnClickedButtonMakeI3font()
 	}
 	else
 	{
-		pFont = i3Font::NewObject();
+		pFont = i3Font::new_object();
 
 		if (!pFont->Create(LPCTSTR(m_stri3FntFile)))
 		{

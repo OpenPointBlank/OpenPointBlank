@@ -8,17 +8,17 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>../../include;../../include/lua;../../include/i3Framework;../../include/i3Framework/i3UI;../../PhysX/common/include;../../PhysX/SDKs/Physics/include;../../PhysX/SDKs/PhysXLoader/include;../../PhysX\SDKs/Foundation/include;../../PhysX/SDKs/Framework/include;../../PhysX/SDKs/Cooking/include;../../PhysX/SDKs/NxCharacter/include;../../FMOD/fmoddesignerapi/api\inc;../../FMOD/api/inc;../../PhysX/Tools/NxuStream2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>I3_WINDOWS;I3_COMPILER_VC;I3_DEBUG;I3G_DX;I3_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <StructMemberAlignment>16Bytes</StructMemberAlignment>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)include;$(MSBuildThisFileDirectory)include\lua;$(MSBuildThisFileDirectory)include\i3Framework;$(MSBuildThisFileDirectory)include\i3Framework\i3UI;$(MSBuildThisFileDirectory)PhysX\common\include;$(MSBuildThisFileDirectory)PhysX\SDKs\Physics\include;$(MSBuildThisFileDirectory)PhysX\SDKs\PhysXLoader\include;$(MSBuildThisFileDirectory)PhysX\SDKs\Foundation\include;$(MSBuildThisFileDirectory)PhysX\SDKs\Framework\include;$(MSBuildThisFileDirectory)PhysX\SDKs\Cooking\include;$(MSBuildThisFileDirectory)PhysX\SDKs\NxCharacter\include;$(MSBuildThisFileDirectory)FMOD\fmoddesignerapi\api\inc;$(MSBuildThisFileDirectory)FMOD\api\inc;$(MSBuildThisFileDirectory)PhysX\Tools\NxuStream2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>I3_WINDOWS;I3_COMPILER_VC;I3_DEBUG;I3G_DX;I3_DLL;NO_WARN_MBCS_MFC_DEPRECATION;_SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StructMemberAlignment>Default</StructMemberAlignment>
       <EnableEnhancedInstructionSet>StreamingSIMDExtensions</EnableEnhancedInstructionSet>
       <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
-      <ForceConformanceInForLoopScope>false</ForceConformanceInForLoopScope>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <DisableSpecificWarnings>4091;4458;4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>NxCharacter.lib;PhysXCooking.lib;PhysXCore.lib;PhysXLoader.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>../../PhysX/SDKs/lib/win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>NxCharacter.lib;PhysXCooking.lib;PhysXCore.lib;PhysXLoader.lib;ws2_32.lib;Iphlpapi.lib;Winmm.lib;Dbghelp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildThisFileDirectory)PhysX\SDKs\lib\win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <TargetMachine>MachineX86</TargetMachine>
     </Link>
   </ItemDefinitionGroup>
