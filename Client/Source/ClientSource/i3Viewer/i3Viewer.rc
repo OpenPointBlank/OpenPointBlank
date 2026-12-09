@@ -28,7 +28,8 @@ LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_I3VIEWER            ICON                    "..\\Resource\\PointBlank_xp.ico"
+IDI_I3VIEWER            ICON                    "..\\Resource\\OpenPointBlank.ico"
+IDI_ICON_POINTBLANK     ICON                    "..\\Resource\\OpenPointBlank.ico"
 
 /////////////////////////////////////////////////////////////////////////////
 //

@@ -2458,7 +2458,9 @@
     </ClCompile>
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="ObjExplosion.cpp" />
-    <ClCompile Include="ObjSpec_BattleUseItem.cpp" />
+    <ClCompile Include="ObjSpec_BattleUseItem.cpp">
+      <MultiProcessorCompilation>false</MultiProcessorCompilation>
+    </ClCompile>
     <ClCompile Include="ObjSpec_EnterHelicopter.cpp" />
     <ClCompile Include="ObjSpec_Event.cpp" />
     <ClCompile Include="ObjSpec_JumpHold.cpp" />
@@ -4495,7 +4497,7 @@
     <ClInclude Include="WinXPSP2FireWall.h" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\Resource\PointBlank_xp.ico" />
+    <Image Include="..\Resource\OpenPointBlank.ico" />
     <Image Include="..\Resource\ProjectBlackout.ico" />
   </ItemGroup>
   <ItemGroup>

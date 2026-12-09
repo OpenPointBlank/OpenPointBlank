@@ -4180,6 +4180,7 @@
     <ClCompile Include="RandomMapContext.cpp">
       <Filter>Framework\Context</Filter>
     </ClCompile>
+    <ClCompile Include="TwitchTV\twitchsdk_stub.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\Common\ErrorCode.h">
@@ -7623,7 +7624,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\Resource\PointBlank_xp.ico">
+    <Image Include="..\Resource\OpenPointBlank.ico">
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="..\Resource\ProjectBlackout.ico">

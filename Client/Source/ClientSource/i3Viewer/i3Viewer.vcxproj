@@ -1297,7 +1297,7 @@
       <PreprocessorDefinitions>LOCALE_THAILAND;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1324,7 +1324,7 @@
       <PreprocessorDefinitions>LOCALE_INDONESIA;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1401,7 +1401,7 @@
       <PreprocessorDefinitions>LOCALE_TURKEY;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1439,7 +1439,7 @@
       <PreprocessorDefinitions>LOCALE_CHINA;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1598,7 +1598,7 @@
       <PreprocessorDefinitions>LOCALE_NORTHAMERICA;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1617,7 +1617,7 @@
       <PreprocessorDefinitions>LOCALE_NORTHAMERICA;USE_STEAM;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1681,7 +1681,7 @@
       <PreprocessorDefinitions>LOCALE_ITALY;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1720,7 +1720,7 @@
       <PreprocessorDefinitions>LOCALE_ENGLISH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1758,7 +1758,7 @@
       <PreprocessorDefinitions>LOCALE_MIDDLE_EAST;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1812,7 +1812,7 @@
       <PreprocessorDefinitions>LOCALE_JAPAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -1940,7 +1940,7 @@ if exist "$(SolutionDir)Release" copy "$(SolutionDir)Release" $(TargetDir)</Comm
       <PreprocessorDefinitions>LOCALE_TAIWAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -2019,7 +2019,7 @@ if exist "$(SolutionDir)Release" copy "$(SolutionDir)Release" $(TargetDir)</Comm
       <PreprocessorDefinitions>LOCALE_VIETNAM;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>mfc90d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;dxerr.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mfc140d.lib;d3d9.lib;d3dx9.lib;i3BaseDx.lib;zlib.lib;i3MathDx.lib;i3GfxDx.lib;lua.lib;i3GuiDx.lib;i3SceneDx.lib;i3SceneUtilDx.lib;i3SoundDx.lib;i3FrameworkDx.lib;i3InputDx.lib;i3NetworkDx.lib;i3OptDx.lib;fmodex_vc.lib;Iphlpapi.lib;winmm.lib;dinput8.lib;strmiids.lib;dsound.lib;ws2_32.lib;IMM32.LIB;$(Configuration).lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
@@ -2166,7 +2166,7 @@ if exist "$(SolutionDir)Release" copy "$(SolutionDir)Release" $(TargetDir)</Comm
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\Resource\PointBlank_xp.ico" />
+    <Image Include="..\Resource\OpenPointBlank.ico" />
     <Image Include="..\Resource\ProjectBlackout.ico" />
   </ItemGroup>
   <ItemGroup>

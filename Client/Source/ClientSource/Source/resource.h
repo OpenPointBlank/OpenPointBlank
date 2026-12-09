@@ -1,6 +1,6 @@
 ﻿//{{NO_DEPENDENCIES}}
-// Microsoft Visual C++에서 생성한 포함 파일입니다.
-// Source.rc에서 사용되고 있습니다.
+// Microsoft Visual C++ generated include file.
+// Used by Source.rc
 //
 #define IDD_PB_SPEC_BATTLEUSEITEM 105
 #define IDI_ICON_POINTBLANK 116
@@ -14,6 +14,8 @@
 #define IDD_LOADING_PACK_DLG 126
 #define IDD_PB_SPEC_EVENT 126
 #define IDD_PB_SPEC_JUMPHOLD 127
+#define IDB_PNG1 135
+#define IDI_ICON1 137
 #define IDC_PB_ED_WARPX 1001
 #define IDC_PB_ED_WARPY 1002
 #define IDC_CB_TEAM 1003
@@ -66,7 +68,7 @@
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE 135
+#define _APS_NEXT_RESOURCE_VALUE 138
 #define _APS_NEXT_COMMAND_VALUE 40001
 #define _APS_NEXT_CONTROL_VALUE 1037
 #define _APS_NEXT_SYMED_VALUE 101
