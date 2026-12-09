@@ -29,6 +29,18 @@ public:
 
 extern CConfig* g_pConfig;
 
+struct OpenPBConfig
+{
+	bool bLoaded = false;
+	bool bAllowMultipleInstances = false;
+	bool bUdpPortAutoProbe = false;
+	UINT16 ui16UdpPortProbeCount = 64;
+	INT32 i32AutoFixRelayIp = 0;
+	UINT32 ui32RelayServerIpOverride = 0;
+
+	static const OpenPBConfig& Get();
+};
+
 namespace Config
 {
 bool Init();

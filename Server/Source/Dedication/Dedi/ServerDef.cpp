@@ -48,7 +48,7 @@ HANDLE g_hevtQuit = NULL;
 
 TCHAR g_pCCurrentPath[SERVER_STRING_COUNT] = {
     0,
-};                                               // path
+}; // path
 SERVER_STATE g_eServerState = SERVER_STATE_NONE; // server state: {NONE|LOADING|INIT|INITING|START}
 UINT32 g_ui32StartTime = 0;                      // start time
 
@@ -301,111 +301,121 @@ INT32 g_StartServer(void)
 		return SERVER_ERROR_XMLFILENATIONALCODE;
 	}
 
-	//----------------------------------------------------------
-	// 1. Load Weapon - Weapon.i3RegXML
-	//----------------------------------------------------------
-
-	XmlDocumentWrapper xmlDoc1, xmlDoc2, xmlDoc3, xmlDoc4, xmlDoc5, xmlDoc6;
-
-	TCHAR strWeaponXMLPath[MAX_PATH];
-	i3String::Format(strWeaponXMLPath, sizeof(strWeaponXMLPath), "%s\\XML\\Weapon.i3RegXML", g_pCCurrentPath);
-
-	// load the xml file (weapon.xml)
-	bLoading = xmlDoc1.Load(strWeaponXMLPath);
-	if (!bLoading)
+	if (g_pConfig->m_bSkipXmlLoad)
 	{
-		::DSMUST("[ERROR_LOG] Weapon.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
-		return SERVER_ERROR_XMLFILELOADING;
+		::DSMUST("[g_StartServer] SkipXmlLoad enabled - skipping XML table loading.\n");
 	}
-
-	// Set National Code
-	WeaponTable::GetInstance().SetNationalCode(ui8NationalCode);
-
-	// Parse xml file data
-	WeaponTable::GetInstance().ParseWeaponTable(xmlDoc1.AsNode());
-	WeaponTable::GetInstance().ParseWeaponTable_New();
-
-	//----------------------------------------------------------
-	// 2. Load Character - Character.i3RegXML
-	//----------------------------------------------------------
-
-	TCHAR strCharacterXMLPath[MAX_PATH];
-	i3String::Format(strCharacterXMLPath, sizeof(strCharacterXMLPath), "%s\\XML\\Character.i3RegXML", g_pCCurrentPath);
-
-	// load the xml file(character.xml)
-	bLoading = xmlDoc2.Load(strCharacterXMLPath);
-	if (!bLoading)
+	else
 	{
-		::DSMUST("[ERROR_LOG] Character.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
-		return SERVER_ERROR_XMLFILELOADING;
-	}
+		//----------------------------------------------------------
+		// 1. Load Weapon - Weapon.i3RegXML
+		//----------------------------------------------------------
 
-	// Set National Code
-	CharacterTable::GetInstance().SetNationalCode(ui8NationalCode);
+		XmlDocumentWrapper xmlDoc1, xmlDoc2, xmlDoc3, xmlDoc4, xmlDoc5, xmlDoc6;
 
-	// Parse xml file data
-	CharacterTable::GetInstance().ParseCharacterTable(xmlDoc2.AsNode());
+		TCHAR strWeaponXMLPath[MAX_PATH];
+		i3String::Format(strWeaponXMLPath, sizeof(strWeaponXMLPath), "%s\\XML\\Weapon.i3RegXML", g_pCCurrentPath);
 
-	//----------------------------------------------------------
-	// 3. Load Equipment - Equipment.i3RegXML
-	//----------------------------------------------------------
+		// load the xml file (weapon.xml)
+		bLoading = xmlDoc1.Load(strWeaponXMLPath);
+		if (!bLoading)
+		{
+			::DSMUST("[ERROR_LOG] Weapon.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
+			return SERVER_ERROR_XMLFILELOADING;
+		}
 
-	TCHAR strEquipmentXMLPath[MAX_PATH];
-	i3String::Format(strEquipmentXMLPath, sizeof(strEquipmentXMLPath), "%s\\XML\\Equipment.i3RegXML", g_pCCurrentPath);
+		// Set National Code
+		WeaponTable::GetInstance().SetNationalCode(ui8NationalCode);
 
-	bLoading = xmlDoc3.Load(strEquipmentXMLPath);
-	if (!bLoading)
-	{
-		::DSMUST("[ERROR_LOG] Equipment.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
-		return SERVER_ERROR_XMLFILELOADING;
-	}
+		// Parse xml file data
+		WeaponTable::GetInstance().ParseWeaponTable(xmlDoc1.AsNode());
+		WeaponTable::GetInstance().ParseWeaponTable_New();
 
-	// set national code
-	EquipmentTable::GetInstance().SetNationalCode(ui8NationalCode);
+		//----------------------------------------------------------
+		// 2. Load Character - Character.i3RegXML
+		//----------------------------------------------------------
 
-	// parse xml file data
-	EquipmentTable::GetInstance().ParseEquipmentTable(xmlDoc3.AsNode());
+		TCHAR strCharacterXMLPath[MAX_PATH];
+		i3String::Format(strCharacterXMLPath, sizeof(strCharacterXMLPath), "%s\\XML\\Character.i3RegXML",
+		                 g_pCCurrentPath);
 
-	//----------------------------------------------------------
-	// 4. Load Skill - Skill.i3RegXML
-	//----------------------------------------------------------
-	TCHAR strSkillXMLPath[MAX_PATH];
-	i3String::Format(strSkillXMLPath, sizeof(strSkillXMLPath), "%s\\XML\\Skill.i3RegXML", g_pCCurrentPath);
+		// load the xml file(character.xml)
+		bLoading = xmlDoc2.Load(strCharacterXMLPath);
+		if (!bLoading)
+		{
+			::DSMUST(
+			    "[ERROR_LOG] Character.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
+			return SERVER_ERROR_XMLFILELOADING;
+		}
 
-	bLoading = xmlDoc5.Load(strSkillXMLPath);
-	if (!bLoading)
-	{
-		::DSMUST("[ERROR_LOG] Skill.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
-		return SERVER_ERROR_XMLFILELOADING;
-	}
+		// Set National Code
+		CharacterTable::GetInstance().SetNationalCode(ui8NationalCode);
 
-	// set national code
-	SkillTable::GetInstance().SetNationalCode(ui8NationalCode);
+		// Parse xml file data
+		CharacterTable::GetInstance().ParseCharacterTable(xmlDoc2.AsNode());
 
-	// parse xml file data
-	SkillTable::GetInstance().ParseSkillInfo(xmlDoc5.AsNode());
-	//----------------------------------------------------------
+		//----------------------------------------------------------
+		// 3. Load Equipment - Equipment.i3RegXML
+		//----------------------------------------------------------
 
-	//----------------------------------------------------------
-	// 6. Load Stage - Stage.i3RegXML
-	//----------------------------------------------------------
-	TCHAR strStageXMLPath[MAX_PATH];
-	i3String::Format(strStageXMLPath, sizeof(strStageXMLPath), "%s\\XML\\Stage.i3RegXML", g_pCCurrentPath);
+		TCHAR strEquipmentXMLPath[MAX_PATH];
+		i3String::Format(strEquipmentXMLPath, sizeof(strEquipmentXMLPath), "%s\\XML\\Equipment.i3RegXML",
+		                 g_pCCurrentPath);
 
-	bLoading = xmlDoc6.Load(strStageXMLPath);
-	if (!bLoading)
-	{
-		::DSMUST("[ERROR_LOG] Stage.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
-		return SERVER_ERROR_XMLFILELOADING;
-	}
+		bLoading = xmlDoc3.Load(strEquipmentXMLPath);
+		if (!bLoading)
+		{
+			::DSMUST(
+			    "[ERROR_LOG] Equipment.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
+			return SERVER_ERROR_XMLFILELOADING;
+		}
 
-	// set national code
-	StageTable::GetInstance().SetNationalCode(ui8NationalCode);
+		// set national code
+		EquipmentTable::GetInstance().SetNationalCode(ui8NationalCode);
 
-	// parse xml file data
-	StageTable::GetInstance().ParseStageInfo(xmlDoc6.AsNode());
-	//----------------------------------------------------------
+		// parse xml file data
+		EquipmentTable::GetInstance().ParseEquipmentTable(xmlDoc3.AsNode());
 
+		//----------------------------------------------------------
+		// 4. Load Skill - Skill.i3RegXML
+		//----------------------------------------------------------
+		TCHAR strSkillXMLPath[MAX_PATH];
+		i3String::Format(strSkillXMLPath, sizeof(strSkillXMLPath), "%s\\XML\\Skill.i3RegXML", g_pCCurrentPath);
+
+		bLoading = xmlDoc5.Load(strSkillXMLPath);
+		if (!bLoading)
+		{
+			::DSMUST("[ERROR_LOG] Skill.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
+			return SERVER_ERROR_XMLFILELOADING;
+		}
+
+		// set national code
+		SkillTable::GetInstance().SetNationalCode(ui8NationalCode);
+
+		// parse xml file data
+		SkillTable::GetInstance().ParseSkillInfo(xmlDoc5.AsNode());
+		//----------------------------------------------------------
+
+		//----------------------------------------------------------
+		// 6. Load Stage - Stage.i3RegXML
+		//----------------------------------------------------------
+		TCHAR strStageXMLPath[MAX_PATH];
+		i3String::Format(strStageXMLPath, sizeof(strStageXMLPath), "%s\\XML\\Stage.i3RegXML", g_pCCurrentPath);
+
+		bLoading = xmlDoc6.Load(strStageXMLPath);
+		if (!bLoading)
+		{
+			::DSMUST("[ERROR_LOG] Stage.i3RegXML file (in XML folder) loading fail! Check dedi server directory!\n");
+			return SERVER_ERROR_XMLFILELOADING;
+		}
+
+		// set national code
+		StageTable::GetInstance().SetNationalCode(ui8NationalCode);
+
+		// parse xml file data
+		StageTable::GetInstance().ParseStageInfo(xmlDoc6.AsNode());
+		//----------------------------------------------------------
+	} // end if (!g_pConfig->m_bRelayMode)
 
 	// Task Processor Manager
 	g_pTaskMgr = new CTaskMgr;

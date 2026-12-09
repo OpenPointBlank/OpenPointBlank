@@ -85,7 +85,7 @@ CIocpServer::~CIocpServer()
 BOOL CIocpServer::Create(UINT32 ui32SocketCount, UINT32 ui32IP, UINT16* pui16Port, UINT32 ui32IoThreadCount)
 {
 	I3ASSERT(ui32IoThreadCount > 0 && ui32IoThreadCount <= MAX_IO_THREAD_COUNT);
-	I3ASSERT(ui32IP);
+	I3ASSERT(ui32IP != INADDR_NONE);
 	I3ASSERT(pui16Port);
 	I3ASSERT(ui32SocketCount <= DS_DEFAULT_PORT_COUNT);
 	I3ASSERT(g_hevtQuit);

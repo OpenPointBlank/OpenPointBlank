@@ -319,7 +319,7 @@ UINT32 CDediRoom::Register_C(P_BATTLE_ROOM_CREATE_ACK* pInfo, const P_BATTLE_ROO
 	if (RGS_READY != m_eState) return RELAY_ENCRYPTKEY_DEFAULT;
 
 	// 스테이지 오브젝트 확인
-	if (g_pMapManager)
+	if (g_pMapManager && !g_pConfig->m_bSkipMapLoad)
 	{
 		CMapData* pMap = g_pMapManager->GetMap(pReq->_iStage);
 		if (!pMap)
@@ -508,6 +508,11 @@ UINT32 CDediRoom::Register_C(P_BATTLE_ROOM_CREATE_ACK* pInfo, const P_BATTLE_ROO
 		RoundEndChk = &CDediRoom::RoundEndChkRunAway;
 		break;
 	default:
+		if (g_pConfig->m_bRelayMode)
+		{
+			RoundEndChk = &CDediRoom::RoundEndChkDeathMatch;
+			break;
+		}
 		return RELAY_ENCRYPTKEY_DEFAULT;
 	}
 
@@ -3752,7 +3757,7 @@ BOOL CDediRoom::Respawn_C(P_BATTLE_RESPAWN_REQ* pRespawn)
 
 	// 리스폰 인덱스 결정
 	// 훈련전에서는 NPC 캐릭터, 인간 캐릭터 리스폰이 발생하지 않음(2012-01-09)
-	I3ASSERT(IsTrainingRoom() == FALSE);
+	I3ASSERT(IsTrainingRoom() == FALSE || g_pConfig->m_bRelayMode);
 
 	// 리스폰 인덱스
 	m_aui32RespawnIdx[ui32SlotIdx] = pRespawn->_i32TotalRespawnIdx;
@@ -4184,6 +4189,11 @@ BOOL CDediRoom::_EnqueueRaycastRequest(UINT32 ui32SlotIdx, N_PCINFO_HIT_DEDICATE
 // task에서 해킹 판단을 한 경우
 void CDediRoom::EnqueueKickUser(UINT32 ui32SlotIdx, DS_HACK_TYPE HackType)
 {
+	if (g_pConfig && g_pConfig->m_bDisableHackKick)
+	{
+		return;
+	}
+
 	I3ASSERT(HackType != HACK_TYPE_NO);
 
 	if (IsHackUser(ui32SlotIdx))
@@ -4407,6 +4417,12 @@ void CDediRoom::ApplyDesignation(UINT32 ui32SlotIdx, UINT8* pui8DesignationInfo)
 BOOL CDediRoom::ApplyEquipment(UINT32 ui32SlotIdx, UINT32 ui32CharaID, UINT32 ui32HelmetID, UINT32 ui32BeretID)
 {
 	I3ASSERT(ui32SlotIdx < SLOT_MAX_COUNT);
+
+	if (g_pConfig && (g_pConfig->m_bSkipXmlLoad || g_pConfig->m_bRelayMode))
+	{
+		SetBit(&m_ui32FlagValidItem, ui32SlotIdx);
+		return TRUE;
+	}
 
 	BOOL bValid = TRUE;
 

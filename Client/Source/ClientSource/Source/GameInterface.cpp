@@ -21,6 +21,7 @@
 
 #include "ServerIPList.h"
 #include "ServerInfo.h"
+#include "Config.h"
 #include "AnnounceConfig.h"
 #include "EquipShapeManager.h"
 #include "InvenList.h"
@@ -473,6 +474,11 @@ static bool _PackFileFindProc(INT32 Level, char* pszPath, void* pFileInfo, void*
 	i3Pack::Bind(FileName.c_str());
 
 	return true;
+}
+
+bool GameInterface::GetMultipleInstanceEnable(void)
+{
+	return OpenPBConfig::Get().bAllowMultipleInstances;
 }
 
 bool GameInterface::OnInitInstance(void* pInstHandle, void* pScrHandle)

@@ -2,6 +2,7 @@
 #include "ClientUDPSocket.h"
 #include "GlobalVariables.h"
 #include "SecurityHeader.h"
+#include "Config.h"
 
 #include "../StageBattle/NetworkContext.h"
 
@@ -35,16 +36,49 @@ bool ClientUDPSocket::Create(UINT16 nBindPort)
 		return false;
 	}
 
-	// bind
+	// bind (optionally auto-probe next ports when [MultiClient] UdpPortAutoProbe=1 in Config/OpenPointBlank.ini)
 	i3mem::FillZero(&localAddr, sizeof(SOCKADDR_IN));
 	localAddr.sin_family = AF_INET;
 	localAddr.sin_addr.s_addr = htonl(INADDR_ANY);
-	localAddr.sin_port = htons(nBindPort);
 
-	if (::bind(m_hSocket, (struct sockaddr*)&localAddr, sizeof(localAddr)) == SOCKET_ERROR)
+	const OpenPBConfig& openCfg = OpenPBConfig::Get();
+	const UINT16 maxProbe =
+	    (openCfg.bUdpPortAutoProbe && openCfg.ui16UdpPortProbeCount > 0) ? openCfg.ui16UdpPortProbeCount : 1;
+
+	UINT16 boundPort = nBindPort;
+	bool bBound = false;
+	for (UINT16 offset = 0; offset < maxProbe; ++offset)
+	{
+		UINT16 tryPort = (UINT16)(nBindPort + offset);
+		localAddr.sin_port = htons(tryPort);
+
+		if (::bind(m_hSocket, (struct sockaddr*)&localAddr, sizeof(localAddr)) != SOCKET_ERROR)
+		{
+			boundPort = tryPort;
+			bBound = true;
+			break;
+		}
+
+		if (::WSAGetLastError() != WSAEADDRINUSE)
+		{
+			break;
+		}
+	}
+
+	if (!bBound)
 	{
 		i3Net::GetError("UDP bind failed.\n");
 		return false;
+	}
+
+	if (boundPort != nBindPort)
+	{
+		NetworkContext::i()->SetGamePort(boundPort);
+		if (NET_UDP_INFO* pMyNet = NetworkContext::i()->setMyNetInfo())
+		{
+			pMyNet->m_nLocalPort = boundPort;
+		}
+		I3PRINTLOG(I3LOG_NOTICE, "UDP port %u in use, bound to %u instead.\n", (UINT32)nBindPort, (UINT32)boundPort);
 	}
 
 	return true;

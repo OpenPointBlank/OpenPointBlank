@@ -96,6 +96,7 @@ public:
 
 	bool IsTCPConnected(void);
 	bool IsRealIP(void);
+	UINT32 GetConnectedServerIP(void) const;
 
 	INT32 GetSessionIndex(void);
 

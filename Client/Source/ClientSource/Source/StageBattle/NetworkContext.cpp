@@ -1,11 +1,54 @@
 ﻿#include "pch.h"
 #include "NetworkContext.h"
 
+#include "../Config.h"
 #include "../Network/GameNetworkManager.h"
 
 
 void NetworkContext::RelayHolePunch(UINT32 wIP, UINT16 sPort, UINT32 wGroupId, UINT32 wKey)
 {
+	const OpenPBConfig& openCfg = OpenPBConfig::Get();
+	const UINT32 origIP = wIP;
+
+	if (openCfg.ui32RelayServerIpOverride != 0)
+	{
+		wIP = openCfg.ui32RelayServerIpOverride;
+	}
+	else if (openCfg.i32AutoFixRelayIp > 0)
+	{
+		const UINT32 gameServerIp = CGameNetworkManager::i()->GetConnectedServerIP();
+		if (gameServerIp != 0 && wIP != gameServerIp)
+		{
+			const bool bGameIsLoopback = ((ntohl(gameServerIp) >> 24) == 127);
+			const bool bRelayIsLoopback = ((ntohl(wIP) >> 24) == 127) || (wIP == 0);
+
+			if (openCfg.i32AutoFixRelayIp == 2 || (bGameIsLoopback != bRelayIsLoopback))
+			{
+				wIP = gameServerIp;
+			}
+		}
+	}
+
+	if (wIP != origIP)
+	{
+		in_addr inOrig, inNew;
+		inOrig.S_un.S_addr = origIP;
+		inNew.S_un.S_addr = wIP;
+		char szOrig[32] = "";
+		char szNew[32] = "";
+		i3::safe_string_copy(szOrig, ::inet_ntoa(inOrig), sizeof(szOrig));
+		i3::safe_string_copy(szNew, ::inet_ntoa(inNew), sizeof(szNew));
+		I3PRINTLOG(I3LOG_NOTICE, "[OpenPBConfig] Rewrote UDP Relay IP %s -> %s (port %u, group %u)", szOrig, szNew,
+		           (UINT32)sPort, wGroupId);
+	}
+	else
+	{
+		in_addr inRelay;
+		inRelay.S_un.S_addr = wIP;
+		I3PRINTLOG(I3LOG_NOTICE, "[RelayHolePunch] Target=%s:%u (group %u)", ::inet_ntoa(inRelay), (UINT32)sPort,
+		           wGroupId);
+	}
+
 	relayServerIp = wIP;
 	relayServerPort = sPort;
 	relayGroupId = wGroupId;

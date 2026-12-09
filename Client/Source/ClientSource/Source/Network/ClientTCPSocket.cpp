@@ -155,6 +155,21 @@ void ClientTCPSocket::ForceDestroy(void)
 	return;
 }
 
+UINT32 ClientTCPSocket::GetPeerIP(void)
+{
+	SOCKET hSock = GetSocket();
+	if (hSock == INVALID_SOCKET) return 0;
+
+	SOCKADDR_IN peerAddr;
+	int addrLen = sizeof(peerAddr);
+	if (::getpeername(hSock, (sockaddr*)&peerAddr, &addrLen) == 0)
+	{
+		return peerAddr.sin_addr.s_addr;
+	}
+
+	return 0;
+}
+
 
 INT32 ClientTCPSocket::_GetEncryptKey()
 {

@@ -31,6 +31,10 @@ I3_CLASS_INSTANCE(CConfig, i3ElementBase);
 //	-
 CConfig::CConfig(void) : m_ui8NationalCode(1)
 {
+	m_bRelayMode = FALSE;
+	m_bSkipXmlLoad = FALSE;
+	m_bSkipMapLoad = FALSE;
+	m_bDisableHackKick = FALSE;
 	m_bPhysicsActive = FALSE;
 	m_ui32PhysicsUpdateTime = DS_PHYSICS_TIMEOUT;
 	m_ui32PhysicsEpsilonTime = 1;
@@ -255,6 +259,36 @@ BOOL CConfig::LoadConfigFile(const char* pstrFileName)
 	{
 		Parser.Close();
 		return FALSE;
+	}
+
+	if (Parser.ReadSection("Debug"))
+	{
+		INT32 i32Relay = 0;
+		if (Parser.GetValue("RelayMode", &i32Relay) && i32Relay != 0)
+		{
+			m_bRelayMode = TRUE;
+		}
+	}
+
+	if (Parser.ReadSection("Relay"))
+	{
+		INT32 i32Relay = 0;
+		if (Parser.GetValue("RelayMode", &i32Relay))
+		{
+			m_bRelayMode = (i32Relay != 0) ? TRUE : FALSE;
+		}
+	}
+
+	m_bSkipXmlLoad = m_bRelayMode;
+	m_bSkipMapLoad = m_bRelayMode;
+	m_bDisableHackKick = m_bRelayMode;
+
+	if (Parser.ReadSection("Relay"))
+	{
+		INT32 i32Val = 0;
+		if (Parser.GetValue("SkipXmlLoad", &i32Val)) m_bSkipXmlLoad = (i32Val != 0) ? TRUE : FALSE;
+		if (Parser.GetValue("SkipMapLoad", &i32Val)) m_bSkipMapLoad = (i32Val != 0) ? TRUE : FALSE;
+		if (Parser.GetValue("DisableHackKick", &i32Val)) m_bDisableHackKick = (i32Val != 0) ? TRUE : FALSE;
 	}
 
 	if (LoadLogInfo(&Parser) != SERVER_ERROR_NO) return FALSE;

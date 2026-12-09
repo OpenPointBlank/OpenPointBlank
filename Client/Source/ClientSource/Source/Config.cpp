@@ -508,3 +508,65 @@ void Config::UnInit()
 {
 	i3::cu::for_each_safe_release_clear(s_RegKeyList, &i3RegKey::Release);
 }
+
+const OpenPBConfig& OpenPBConfig::Get()
+{
+	static OpenPBConfig s_Cfg;
+	if (s_Cfg.bLoaded) return s_Cfg;
+
+	s_Cfg.bLoaded = true;
+
+	char szIniPath[MAX_PATH] = "";
+	DWORD dwLen = ::GetModuleFileNameA(NULL, szIniPath, MAX_PATH);
+	if (dwLen > 0 && dwLen < MAX_PATH)
+	{
+		char* pSlash = strrchr(szIniPath, '\\');
+		if (!pSlash) pSlash = strrchr(szIniPath, '/');
+		if (pSlash) *(pSlash + 1) = '\0';
+		strcat_s(szIniPath, MAX_PATH, "Config\\OpenPointBlank.ini");
+	}
+
+	if (szIniPath[0] == '\0' || ::GetFileAttributesA(szIniPath) == INVALID_FILE_ATTRIBUTES)
+	{
+		if (::GetCurrentDirectoryA(MAX_PATH, szIniPath) > 0)
+		{
+			strcat_s(szIniPath, MAX_PATH, "\\Config\\OpenPointBlank.ini");
+		}
+	}
+
+	if (szIniPath[0] == '\0' || ::GetFileAttributesA(szIniPath) == INVALID_FILE_ATTRIBUTES)
+	{
+		return s_Cfg;
+	}
+
+	s_Cfg.bAllowMultipleInstances =
+	    (::GetPrivateProfileIntA("MultiClient", "AllowMultipleInstances", 0, szIniPath) != 0);
+	s_Cfg.bUdpPortAutoProbe = (::GetPrivateProfileIntA("MultiClient", "UdpPortAutoProbe", 0, szIniPath) != 0);
+
+	UINT32 probeCount = ::GetPrivateProfileIntA("MultiClient", "UdpPortProbeCount", 64, szIniPath);
+	if (probeCount < 1) probeCount = 1;
+	if (probeCount > 512) probeCount = 512;
+	s_Cfg.ui16UdpPortProbeCount = static_cast<UINT16>(probeCount);
+
+	s_Cfg.i32AutoFixRelayIp = static_cast<INT32>(::GetPrivateProfileIntA("Network", "AutoFixRelayIp", 0, szIniPath));
+
+	char szOverrideIp[64] = "";
+	::GetPrivateProfileStringA("Network", "RelayServerIpOverride", "", szOverrideIp, sizeof(szOverrideIp), szIniPath);
+	char* pStart = szOverrideIp;
+	while (*pStart == ' ' || *pStart == '\t' || *pStart == '"')
+		++pStart;
+	size_t nLen = strlen(pStart);
+	while (nLen > 0 && (pStart[nLen - 1] == ' ' || pStart[nLen - 1] == '\t' || pStart[nLen - 1] == '"'))
+		pStart[--nLen] = '\0';
+
+	if (pStart[0] != '\0')
+	{
+		unsigned long ulAddr = ::inet_addr(pStart);
+		if (ulAddr != INADDR_NONE && ulAddr != 0)
+		{
+			s_Cfg.ui32RelayServerIpOverride = static_cast<UINT32>(ulAddr);
+		}
+	}
+
+	return s_Cfg;
+}

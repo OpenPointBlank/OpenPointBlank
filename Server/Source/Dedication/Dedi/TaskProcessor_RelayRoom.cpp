@@ -129,7 +129,7 @@ void CTaskProcessor::ProcessRoom_Relay(INT32 i32TaskThreadIdx, CDediRoom* pRoom,
 		g_pUdpBufferPool->ReleaseBuffer(pRecvBuffer);
 	}
 
-	if (MISSION_STATE_BATTLE == pRoom->m_RoundMissionState)
+	if (!g_pConfig->m_bRelayMode && MISSION_STATE_BATTLE == pRoom->m_RoundMissionState)
 	{
 		if (TRUE == (pRoom->*pRoom->RoundEndChk)())
 		{

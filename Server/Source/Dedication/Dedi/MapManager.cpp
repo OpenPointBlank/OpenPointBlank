@@ -46,6 +46,14 @@ BOOL CMapManager::Init()
 	if (FALSE == FillMapNames()) return FALSE;
 	I3TRACE("Stage Count = %d\n", m_ui32Count);
 
+	if (g_pConfig->m_bSkipMapLoad)
+	{
+		DSMUST("[CMapManager::Init] SkipMapLoad enabled - skipping .i3sobj/.i3col map loading (keeping all %d maps "
+		       "open).\n",
+		       m_ui32Count);
+		return TRUE;
+	}
+
 
 	// create map resource
 	UINT16 ui16MapCount = 1;

@@ -31,6 +31,10 @@ public:
 	// ------------------
 	UINT8 m_ui8NationalCode;     // National (country) code
 	BOOL m_bHackCheck;           // Hack Check Active;
+	BOOL m_bRelayMode;           // Relay Mode ([Relay] RelayMode=1 or [Debug] RelayMode=1)
+	BOOL m_bSkipXmlLoad;         // Skip XML/*.i3RegXML table loading (defaults to RelayMode)
+	BOOL m_bSkipMapLoad;         // Skip .i3sobj/.i3col map loading (defaults to RelayMode)
+	BOOL m_bDisableHackKick;     // Disable server-side hack kick reports (defaults to RelayMode)
 	UINT8 m_ui8MultiWeaponCount; // 다중무기슬롯 최대개수(1~10)
 	// Physics
 	BOOL m_bPhysicsActive;           // is activate

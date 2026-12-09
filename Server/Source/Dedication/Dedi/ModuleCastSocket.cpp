@@ -144,7 +144,7 @@ void CModuleCastSocket::PacketParsing(i3NetworkPacket* pPacket)
 
 			AckInfo._Ip = g_pConfig->m_ui32UdpActiveIp;
 			AckInfo._Port = GetServerPort_C(&i32SocketIdx);
-			AckInfo._BattleType = BATTLE_SERVER_TYPE_DEDICATION;
+			AckInfo._BattleType = g_pConfig->m_bRelayMode ? BATTLE_SERVER_TYPE_RELAY : BATTLE_SERVER_TYPE_DEDICATION;
 			// AckInfo._Port	= g_pIocpServer->GetRestPort_C(&i32SocketIdx); // 소켓 인덱스와 port를 방에 할당
 			AckInfo._Key = g_pRoomManager->RegisterGroup_C(&AckInfo, &ReqInfo, pExtraPacketData,
 			                                               (UINT16)iExtraPacketSize, i32SocketIdx);

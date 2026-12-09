@@ -32,7 +32,7 @@ public:
 	// 목표 FPS
 	virtual UINT32 GetTargetFPS(void) override { return 60; }
 
-	virtual bool GetMultipleInstanceEnable(void) override { return false; }
+	virtual bool GetMultipleInstanceEnable(void) override;
 
 	void InitPhysXValues(void);
 

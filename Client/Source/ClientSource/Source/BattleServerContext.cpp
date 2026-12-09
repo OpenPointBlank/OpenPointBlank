@@ -22,6 +22,7 @@
 #include "GameMaster.h"
 
 #include "WeaponLRU_Manager.h"
+#include "Config.h"
 
 
 #ifndef NC_BUILD
@@ -111,10 +112,13 @@ void BattleServerContext::CreateBattle(bool bLoaded /*=false*/)
 	if (bLoaded) return;
 
 #ifdef DUAL_CLIENT
-	if (BattleSlotContext::i()->getMainSlotIdx() != BattleSlotContext::i()->getMySlotIdx())
+	if (!OpenPBConfig::Get().bUdpPortAutoProbe)
 	{
-		NetworkContext::i()->SetGamePort(
-		    (NetworkContext::i()->GetGamePort() + (UINT16)BattleSlotContext::i()->getMySlotIdx() + 1));
+		if (BattleSlotContext::i()->getMainSlotIdx() != BattleSlotContext::i()->getMySlotIdx())
+		{
+			NetworkContext::i()->SetGamePort(
+			    (NetworkContext::i()->GetGamePort() + (UINT16)BattleSlotContext::i()->getMySlotIdx() + 1));
+		}
 	}
 	GlobalFunc::PB_TRACE("m_GamePort %d \n", NetworkContext::i()->GetGamePort());
 #endif

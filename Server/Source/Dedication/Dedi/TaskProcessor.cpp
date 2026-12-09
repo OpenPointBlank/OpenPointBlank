@@ -69,7 +69,7 @@ void CTaskProcessor::OnUpdate(void* pParam, DWORD dwDeltaMiliSec)
 			continue;
 		}
 		pRoom->UpdateBattleTime();
-		if (pRoom->IsTrainingRoom())
+		if (pRoom->IsTrainingRoom() || g_pConfig->m_bRelayMode)
 		{
 			ProcessRoom_Relay(p->m_i32ThreadIdx, pRoom, i32NextRoomIdx, dwDeltaMiliSec);
 		}

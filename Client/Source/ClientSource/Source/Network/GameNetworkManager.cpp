@@ -289,6 +289,12 @@ bool CGameNetworkManager::IsRealIP(void)
 	return false;
 }
 
+UINT32 CGameNetworkManager::GetConnectedServerIP(void) const
+{
+	if (m_pTCPClientSocket == nullptr) return 0;
+	return m_pTCPClientSocket->GetPeerIP();
+}
+
 INT32 CGameNetworkManager::GetSessionIndex(void)
 {
 	I3ASSERT(m_pTCPClientSocket != nullptr);

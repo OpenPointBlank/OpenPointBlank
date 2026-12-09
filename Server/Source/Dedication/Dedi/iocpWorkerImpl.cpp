@@ -224,17 +224,16 @@ void OnUDPPROTOCOL_CN_INFO(IOCP_WORKER_THREAD_CONTEXT* pContext, BOOL* pStop)
 	// set group index
 	pContext->m_i32GroupIdx = pRelay->wGroupIdx;
 
-	if (pRoom->IsTrainingRoom()) // AI 예외처리 (릴레이서버 코드)
+	if (pRoom->IsTrainingRoom() || g_pConfig->m_bRelayMode) // AI / RelayMode 예외처리 (릴레이서버 코드)
 	{
 		// 방장 IP와 Port를 얻어온다
 		//	: 성공하면 udp 버퍼에 방장의 ip와 port가 설정된다.
 		if (g_pRoomManager->GetRelayTarget(-1, pPacket))
 		{
-			EchoPacket(pPacket);                      // 방장에게 릴레이
-			g_pUdpBufferPool->ReleaseBuffer(pPacket); // 입력 버퍼 해제
-			++g_ui32PacketError;
-			*pStop = TRUE;
+			EchoPacket(pPacket); // 방장에게 릴레이
 		}
+		g_pUdpBufferPool->ReleaseBuffer(pPacket); // 입력 버퍼 해제
+		*pStop = TRUE;
 		return;
 	}
 	else
@@ -297,9 +296,9 @@ void OnUDPPROTOCOL_CS_INFO(IOCP_WORKER_THREAD_CONTEXT* pContext, BOOL* pStop)
 		return;
 	}
 
-	if (!(pRoom->IsTrainingRoom()))
+	if (!(pRoom->IsTrainingRoom() || g_pConfig->m_bRelayMode))
 	{
-		DSWARNING("OnUDPPROTOCOL_CS_INFO: not Training Mode...%d\n", pRelay->wGroupIdx);
+		DSWARNING("OnUDPPROTOCOL_CS_INFO: not Training/Relay Mode...%d\n", pRelay->wGroupIdx);
 		g_pUdpBufferPool->ReleaseBuffer(pPacket);
 		*pStop = TRUE;
 		return;

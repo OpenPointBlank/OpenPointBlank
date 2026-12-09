@@ -113,6 +113,7 @@ public:
 	virtual void PacketParsing(i3NetworkPacket* pPacket) override;
 
 	SOCKADDR_IN GetAddr() { return m_InAddr; }
+	UINT32 GetPeerIP(void);
 
 	//Debug용으로 사용합니다.
 #if defined(I3_DEBUG)

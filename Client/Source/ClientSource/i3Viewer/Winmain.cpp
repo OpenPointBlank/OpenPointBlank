@@ -417,17 +417,18 @@ void SetForegroundWindowForce(HWND hWnd)
 	HWND hWndForeground = ::GetForegroundWindow();
 	if (hWndForeground == hWnd) return;
 
-	DWORD Strange = ::GetWindowThreadProcessId(hWndForeground, NULL);
+	DWORD Strange = (hWndForeground != NULL) ? ::GetWindowThreadProcessId(hWndForeground, NULL) : 0;
 	DWORD My = ::GetWindowThreadProcessId(hWnd, NULL);
-	if (!::AttachThreadInput(Strange, My, TRUE))
+	BOOL bAttached = FALSE;
+	if (Strange != 0 && My != 0 && Strange != My)
 	{
-		ASSERT(0);
+		bAttached = ::AttachThreadInput(Strange, My, TRUE);
 	}
 	::SetForegroundWindow(hWnd);
 	::BringWindowToTop(hWnd);
-	if (!::AttachThreadInput(Strange, My, FALSE))
+	if (bAttached)
 	{
-		ASSERT(0);
+		::AttachThreadInput(Strange, My, FALSE);
 	}
 }
 
@@ -695,7 +696,7 @@ int APIENTRY _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCm
 	i3Ime::ShowLanguageBarWnd(false);
 
 	__startlog(ExecName);
-	MessageBox(0, lpCmdLine, 0, 0);
+	// MessageBox(0, lpCmdLine, 0, 0);
 	I3PRINTLOG(I3LOG_VIEWER, "startLog");
 #if defined(I3_DEBUG) || defined(BUILD_RELEASE_QA_VERSION)
 	I3PRINTLOG(I3LOG_VIEWER, lpCmdLine);
@@ -1565,6 +1566,10 @@ bool _CheckMultiRunning_()
 			MessageBox(NULL, conv, NULL, 0);
 			return false;
 		}
+	}
+	else
+	{
+		I3PRINTLOG(I3LOG_VIEWER, "Check multiple running bypassed (AllowMultipleInstances=1)");
 	}
 	I3PRINTLOG(I3LOG_VIEWER, "Check multiple running <<<");
 #endif
