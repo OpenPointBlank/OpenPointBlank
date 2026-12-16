@@ -90,8 +90,10 @@ bool CVideoCapture::CreateLibrary()
 
 	if (m_pBandiCapture->IsCreated() == false)
 	{
-		m_pBandiCapture->Create(BANDICAP_RELEASE_DLL_FILE_NAME);
-		m_pBandiCapture->Verify("ZEPETTO_POINTBLANK_20110812", "bb76cf9a");
+		if (SUCCEEDED(m_pBandiCapture->Create(BANDICAP_RELEASE_DLL_FILE_NAME)))
+		{
+			m_pBandiCapture->Verify("ZEPETTO_POINTBLANK_20110812", "bb76cf9a");
+		}
 	}
 
 	return m_pBandiCapture->IsCreated() ? true : false;

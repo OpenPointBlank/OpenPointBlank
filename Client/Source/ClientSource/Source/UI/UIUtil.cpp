@@ -1193,12 +1193,14 @@ void GameUI::AddBlockList(const i3::rc_wstring& wstrNick, const CMsgBoxCallBack&
 
 void GameUI::SetClanTexture(i3UIImageBoxEx* pImgBox, CLAN_MARK_SIZE size, UINT32 nClanMarkFlag)
 {
+	if (pImgBox == nullptr) return;
+
 	UINT32 nBackImageIdx = CLANMARK_FRAME_IMAGE_IDX(nClanMarkFlag);
 	UINT32 nShapeImageIdx = CLANMARK_CONTENT_IMAGE_IDX(nClanMarkFlag);
 	UINT32 nBackColorIdx = CLANMARK_FRAME_COLOR_IDX(nClanMarkFlag);
 	UINT32 nShapeColorIdx = CLANMARK_CONTENT_COLOR_IDX(nClanMarkFlag);
 
-	i3Texture* pTex;
+	i3Texture* pTex = nullptr;
 	INT32 texU, texV, texW, texH;
 
 	if (nBackImageIdx == 0 && nShapeImageIdx == 0 && nBackColorIdx == 0 && nShapeColorIdx == 0)
@@ -1224,6 +1226,7 @@ void GameUI::SetClanTexture(i3UIImageBoxEx* pImgBox, CLAN_MARK_SIZE size, UINT32
 		ClanMarkInfo* pClanMarkInfo =
 		    g_pClanMarkManager->GetClanMarkTex(size, nBackImageIdx, nShapeImageIdx, nBackColorIdx, nShapeColorIdx);
 		I3ASSERT(pClanMarkInfo != nullptr);
+		if (pClanMarkInfo == nullptr) return;
 
 		pTex = pClanMarkInfo->_image;
 		texU = pClanMarkInfo->_texU;
@@ -1231,6 +1234,8 @@ void GameUI::SetClanTexture(i3UIImageBoxEx* pImgBox, CLAN_MARK_SIZE size, UINT32
 		texW = pClanMarkInfo->_texW;
 		texH = pClanMarkInfo->_texH;
 	}
+
+	if (pTex == nullptr) return;
 
 	INT32 finder = pImgBox->FindShape(pTex, texU, texV, texW, texH);
 	if (finder == -1)
@@ -1253,6 +1258,8 @@ void GameUI::SetClanTexture(i3UIImageBoxEx* pImgBox, CLAN_MARK_SIZE size, UINT32
 void GameUI::SetClanTextureAndCenterPos(i3UIImageBoxEx* pImgBox, i3UIControl* pControl, CLAN_MARK_SIZE size,
                                         UINT32 nClanMarkFlag, REAL32 rShapeSize)
 {
+	if (pImgBox == nullptr || pControl == nullptr) return;
+
 	SetClanTexture(pImgBox, size, nClanMarkFlag);
 	pImgBox->SetShapeSize(rShapeSize, rShapeSize);
 

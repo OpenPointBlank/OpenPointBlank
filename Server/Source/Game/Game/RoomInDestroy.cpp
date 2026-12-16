@@ -268,6 +268,47 @@ BOOL CRoomInDestroy::CheckRoundEnd(UINT32 ui32RTServer)
 	return TRUE;
 }
 
+BOOL CRoomInDestroy::CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam)
+{
+	if (0 == m_MiDestructionInfo._nRedObjectHP && m_ui16MiObjectMaxHp_Red > 0)
+	{
+		ui8OutEndType = MISSION_END_GENERATOR_DESTROY;
+		ui8OutWinTeam = TEAM_BLUE_WIN;
+		return TRUE;
+	}
+
+	if (0 == m_MiDestructionInfo._nBlueObjectHP && m_ui16MiObjectMaxHp_Blue > 0)
+	{
+		ui8OutEndType = MISSION_END_GENERATOR_DESTROY;
+		ui8OutWinTeam = TEAM_RED_WIN;
+		return TRUE;
+	}
+
+	UINT8 ui8EndTimeIdx = (m_pInfo->_InfoAdd._SubType & 0xF0) >> 4;
+	if (ui32RTServer >= m_pInfo->_ui32RTRoundStart &&
+	    (ui32RTServer - m_pInfo->_ui32RTRoundStart) > g_TeamTimeTable[ui8EndTimeIdx])
+	{
+		REAL32 r32Red = (m_ui16MiObjectMaxHp_Red > 0)
+		                    ? ((REAL32)m_MiDestructionInfo._nRedObjectHP / (REAL32)m_ui16MiObjectMaxHp_Red)
+		                    : 0.f;
+		REAL32 r32Blue = (m_ui16MiObjectMaxHp_Blue > 0)
+		                     ? ((REAL32)m_MiDestructionInfo._nBlueObjectHP / (REAL32)m_ui16MiObjectMaxHp_Blue)
+		                     : 0.f;
+
+		ui8OutEndType = MISSION_END_TIMEOUT;
+		if (r32Red > r32Blue)
+			ui8OutWinTeam = TEAM_RED_WIN;
+		else if (r32Blue > r32Red)
+			ui8OutWinTeam = TEAM_BLUE_WIN;
+		else
+			ui8OutWinTeam = TEAM_DRAW;
+
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
 BOOL CRoomInDestroy::CheckMatchEnd()
 {
 	if (m_pInfo->_aui16TotalRoundCount[TEAM_RED] >= m_ui32RoundCount) return TRUE;

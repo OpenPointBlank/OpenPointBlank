@@ -15,6 +15,8 @@ I3_CLASS_INSTANCE(CContextMain, i3ElementBase);
 
 CContextMain::CContextMain(void)
 {
+	m_bDebugTitleStatsEnabled = FALSE;
+	m_i32DebugTitleStatsUID = 0;
 	m_ui32ThreadCount = MAX_USER_THREAD_COUNT;
 
 	m_FieldShop.m_ui32Version = 0;
@@ -557,6 +559,9 @@ BOOL CContextMain::LoadConfigFile(const char* strFileName)
 		if (Parser.GetValue("MacAddressCheck", i32Temp, &i32Temp)) m_bMacAddressCheck = (BOOL)i32Temp;
 
 		if (Parser.GetValue("HackKickType", 0, &i32Temp)) m_i32HackKickType = i32Temp;
+
+		if (Parser.GetValue("DebugTitleStatsEnabled", 0, &i32Temp)) m_bDebugTitleStatsEnabled = (i32Temp != 0);
+		if (Parser.GetValue("DebugTitleStatsUID", 0, &i32Temp)) m_i32DebugTitleStatsUID = i32Temp;
 	}
 
 	Parser.Close();
@@ -1000,15 +1005,15 @@ BOOL CContextMain::LoadEventQuestFile()
 	if (FALSE == g_pContextMain->IsContentsEnabled(CONTENTS_MISSION_CARD)) return true;
 
 	char strTemp[SERVER_STRING_COUNT];
-	i3mem::FillZero(strTemp, sizeof(SERVER_STRING_COUNT));
+	i3mem::FillZero(strTemp, sizeof(strTemp));
 	i3String::Format(strTemp, SERVER_STRING_COUNT, "%s\\%s", g_pCCurrentPath, "MissionCard\\QuestConfig.ini");
 
 	i3IniParser Parser;
 
 	if (!Parser.OpenFromFile(strTemp))
 	{
-		g_pLog->WriteLog(L"[LoadEventQuestFile] QuestConfig.ini Open Fail");
-		return FALSE;
+		g_pLog->WriteLog(L"[LoadEventQuestFile] QuestConfig.ini Open Fail (skipping optional EventQuestCard)");
+		return TRUE;
 	}
 
 	// 이벤트 임무카드 설정
@@ -1143,6 +1148,8 @@ BOOL CContextMain::LoadQuestFile(const char* pstrFileName)
 	// Event 임무카드
 	for (INT32 i = 0; i < LOCALE_CODE_MAX; i++)
 	{
+		if ('\0' == m_astrEventQuestCard[i][0]) continue;
+
 		i3String::Format(strFileName, SERVER_STRING_COUNT, "%s\\%s", pstrFileName, m_astrEventQuestCard[i]);
 
 		i32Result = QuestFileLoadEx(strFileName, m_pQuestEvent[i], &m_pQuestEvent_ItemInfo[i]);

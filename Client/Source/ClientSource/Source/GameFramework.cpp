@@ -5724,7 +5724,27 @@ bool CGameFramework::SaveImageCapture(const wchar_t* path, INT nQuality, INT nCa
 		realPath += L".jpg";
 	}
 
-	return m_pVideoCapture->CaptureImage(realPath.c_str(), nFileType, nQuality, nCaptureMode, bCursor) == true;
+	if (m_pVideoCapture != nullptr &&
+	    m_pVideoCapture->CaptureImage(realPath.c_str(), nFileType, nQuality, nCaptureMode, bCursor) == true)
+	{
+		return true;
+	}
+
+	if (g_pViewer != nullptr && g_pViewer->GetRenderContext() != nullptr)
+	{
+		size_t dotPos = realPath.rfind(L'.');
+		std::wstring basePath = (dotPos != std::wstring::npos) ? realPath.substr(0, dotPos) : realPath;
+		char szFmt[8] = "jpg";
+		if (nFileType == BCAP_IMAGE_PNG)
+			strcpy_s(szFmt, "png");
+		else if (nFileType == BCAP_IMAGE_BMP)
+			strcpy_s(szFmt, "bmp");
+
+		g_pViewer->GetRenderContext()->SaveScreenShotToFileW(basePath.c_str(), szFmt);
+		return ::GetFileAttributesW(realPath.c_str()) != INVALID_FILE_ATTRIBUTES;
+	}
+
+	return false;
 }
 
 // revision 55519 로딩 후 로그인 화면으로 전환 시 강제종료 되는 버그 수정

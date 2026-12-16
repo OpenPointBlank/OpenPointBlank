@@ -832,6 +832,18 @@ void CUserSession::_SetCalcLimitTitleCount()
 	{
 		m_i32LimitUserTitleCount++;
 	}
+
+#if defined(I3_DEBUG)
+	if (g_pContextMain->IsDebugTitleStatsEnabled(m_i64UID))
+	{
+		m_ui64GainUserTitle |= (static_cast<UINT64>(1) << 5) | (static_cast<UINT64>(1) << 11);
+		m_i32LimitUserTitleCount = MAX_EQUIP_USER_TITLE;
+		m_ui32Miniature = 999;
+		m_ui32Insignia = 999;
+		m_ui32Order = 999;
+		m_ui32Master = 999;
+	}
+#endif
 }
 
 void CUserSession::_SetAge()
@@ -2523,9 +2535,14 @@ BOOL CUserSession::_ChangeUserTitle(UINT8 ui8UserTitleId, LOG_GET_TITLE* pstLogG
 {
 	// 교환 조건 테이블
 	const USER_TITLE_REQUIREMENT* pRequirement = &g_UserTitleRequirement[ui8UserTitleId];
+#if defined(I3_DEBUG)
+	const BOOL bDebugTitleStats = g_pContextMain->IsDebugTitleStatsEnabled(m_i64UID);
+#else
+	const BOOL bDebugTitleStats = FALSE;
+#endif
 
 	// 계급 낮으면 불가
-	if (m_UserInfoBasic.m_ui32Rank < pRequirement->_rank)
+	if (!bDebugTitleStats && m_UserInfoBasic.m_ui32Rank < pRequirement->_rank)
 	{
 		return FALSE;
 	}
@@ -2535,7 +2552,7 @@ BOOL CUserSession::_ChangeUserTitle(UINT8 ui8UserTitleId, LOG_GET_TITLE* pstLogG
 	{
 		UINT64 ui64TitleId = pRequirement->_userTitleId[i];
 
-		if ((0 < ui64TitleId) && (0 == GET_USERTITLE(m_ui64GainUserTitle, ui64TitleId)))
+		if (!bDebugTitleStats && (0 < ui64TitleId) && (0 == GET_USERTITLE(m_ui64GainUserTitle, ui64TitleId)))
 		{
 			return FALSE;
 		}
@@ -2562,16 +2579,23 @@ BOOL CUserSession::_ChangeUserTitle(UINT8 ui8UserTitleId, LOG_GET_TITLE* pstLogG
 		}
 	}
 
-	if (pstLogGetTitle->_i32Miniature > (INT32)m_ui32Miniature) return FALSE;
-	if (pstLogGetTitle->_i32Insignia > (INT32)m_ui32Insignia) return FALSE;
-	if (pstLogGetTitle->_i32Order > (INT32)m_ui32Order) return FALSE;
-	if (pstLogGetTitle->_i32Master > (INT32)m_ui32Master) return FALSE;
+	if (!bDebugTitleStats)
+	{
+		if (pstLogGetTitle->_i32Miniature > (INT32)m_ui32Miniature) return FALSE;
+		if (pstLogGetTitle->_i32Insignia > (INT32)m_ui32Insignia) return FALSE;
+		if (pstLogGetTitle->_i32Order > (INT32)m_ui32Order) return FALSE;
+		if (pstLogGetTitle->_i32Master > (INT32)m_ui32Master) return FALSE;
 
-	// 표장을 소모한다.
-	m_ui32Miniature -= pstLogGetTitle->_i32Miniature;
-	m_ui32Insignia -= pstLogGetTitle->_i32Insignia;
-	m_ui32Order -= pstLogGetTitle->_i32Order;
-	m_ui32Master -= pstLogGetTitle->_i32Master;
+		// 표장을 소모한다.
+		m_ui32Miniature -= pstLogGetTitle->_i32Miniature;
+		m_ui32Insignia -= pstLogGetTitle->_i32Insignia;
+		m_ui32Order -= pstLogGetTitle->_i32Order;
+		m_ui32Master -= pstLogGetTitle->_i32Master;
+	}
+	else
+	{
+		pstLogGetTitle->Reset();
+	}
 
 	// 호칭 획득
 	m_ui64GainUserTitle = SET_USERTITLE(m_ui64GainUserTitle, ui8UserTitleId);
@@ -5993,6 +6017,18 @@ void CUserSession::SendMyInfo(INT32 i32WorkThread, INT32 i32Result)
 
 	CheckRankUp(i32WorkThread, RANKUP_CHECK_COMPARE);
 
+	// Re-sync title slot count & tutorial mission card after PROTOCOL_BASE_GET_INVEN_INFO_ACK
+	if (g_pContextMain->IsContentsEnabled(CONTENTS_MISSION_CARD) && '\0' != m_UserInfoBasic.m_strNick[0] &&
+	    0 == m_ui64GainUserTitle && 0 == m_ui32Miniature &&
+	    QUEST_CARDSET_TYPE_NONE == m_QuestIngInfo.m_pCardSetType[TUTORIAL_CARDSET_SLOT])
+	{
+		g_pContextMain->GetQuest(QUEST_CARDSET_TYPE_TUTORIAL, TUTORIAL_CARDSET_SLOT, &m_QuestIngInfo,
+		                         m_aaui8QuestCtxActive[TUTORIAL_CARDSET_SLOT], m_ui8LocaleCode);
+		ChangeDataBaseInfo(SAVE_DATABASE_QUEST);
+	}
+	_SetCalcLimitTitleCount();
+	_SetQuestEvent();
+
 	// Set Packet
 	PACKET_BASE_GET_USER_INFO_ACK Packet;
 	Packet.m_TResult = EVENT_ERROR_SUCCESS;
@@ -8770,6 +8806,8 @@ void CUserSession::InvenInsertPriority(INVEN_BUFFER* aInvenItem, INVEN_BUFFER_SE
 	InvenCount = m_Inventory.GetInventoryCount();
 
 	_SyncEquipIdx();
+	_SetCalcLimitTitleCount();
+	_SetQuestEvent();
 }
 
 // 상품 구입시 인벤토리 체크 후 구입 성공 여부 확인.

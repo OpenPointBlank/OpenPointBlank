@@ -5,102 +5,104 @@
 
 namespace observer_hud
 {
-	enum EVENT_TYPE
-	{
-		EVT_ENABLE,
-		EVT_TARGET_CHANGED,
-		EVT_GIVEUP_BATTLE,
-		EVT_CHATBOX_APPEARED,
-		EVT_WEAPON_CHANGED,
-		EVT_BULLETCOUNT_CHANGED,
-		EVT_HP_CHANGED,
-		EVT_KILL,
-		EVT_DEATH,
-		EVT_HELMETPROTECTION,
-		EVT_ASSIST,
-		EVT_HAZEMODE,
-		EVT_MAX_COUNT,
-	};
+enum EVENT_TYPE
+{
+	EVT_ENABLE,
+	EVT_TARGET_CHANGED,
+	EVT_GIVEUP_BATTLE,
+	EVT_CHATBOX_APPEARED,
+	EVT_WEAPON_CHANGED,
+	EVT_BULLETCOUNT_CHANGED,
+	EVT_HP_CHANGED,
+	EVT_KILL,
+	EVT_DEATH,
+	EVT_HELMETPROTECTION,
+	EVT_ASSIST,
+	EVT_HAZEMODE,
+	EVT_MAX_COUNT,
+};
 
-	class View
-	{
-	public:
-		View(i3UIScene* scene);
-		virtual ~View();
+class View
+{
+public:
+	View(i3UIScene* scene);
+	virtual ~View();
 
-		void OnNotify(const EVENT_TYPE evt, const INT32 arg);
-		virtual bool SameOfUserIdx(INT32 Idx) { return false; }
-	protected:
-		void None(INT32 arg) {}
+	void OnNotify(const EVENT_TYPE evt, const INT32 arg);
+	virtual bool SameOfUserIdx(INT32 Idx) { return false; }
 
-		i3UIScene* m_scene;
+protected:
+	void None(INT32 arg) {}
 
-		typedef i3::function<void(INT32)> fun;
-		fun m_funcList[EVT_MAX_COUNT];
-	};
+	i3UIScene* m_scene;
 
-	class View_ActiveUserInfo : public View
-	{
-	public:
-		View_ActiveUserInfo(i3UIScene* scene);
-		virtual ~View_ActiveUserInfo();
+	typedef i3::function<void(INT32)> fun;
+	fun m_funcList[EVT_MAX_COUNT];
+};
 
-		void TurnOn(const INT32 arg);
-		void SelectUser(const INT32 arg);
-		void Rearrange(const INT32 arg);
-		void Reposition(const INT32 arg);
-		void ChangeWeaponName(const INT32 arg);
-		void ChangeHPGauge(const INT32 arg);
-		void ChangeOnDead(const INT32 arg);
-		void ChangeKillCount(const INT32 arg);
+class View_ActiveUserInfo : public View
+{
+public:
+	View_ActiveUserInfo(i3UIScene* scene);
+	virtual ~View_ActiveUserInfo();
 
-	private:
-		i3UIFrameWnd* GetFrameWnd(const CHARACTER_TEAM_TYPE teamType) const;
-		void MoveFrameWnd(const bool chatboxAppeared, const CHARACTER_TEAM_TYPE teamType);
+	void TurnOn(const INT32 arg);
+	void SelectUser(const INT32 arg);
+	void Rearrange(const INT32 arg);
+	void Reposition(const INT32 arg);
+	void ChangeWeaponName(const INT32 arg);
+	void ChangeHPGauge(const INT32 arg);
+	void ChangeOnDead(const INT32 arg);
+	void ChangeKillCount(const INT32 arg);
 
-		i3UIFrameWnd* m_frameWnd_R;
-		i3UIFrameWnd* m_frameWnd_B;
-		REAL32 m_origposY;
-		INT32 m_currUserIdx;
-	};
+private:
+	i3UIFrameWnd* GetFrameWnd(const CHARACTER_TEAM_TYPE teamType) const;
+	void MoveFrameWnd(const bool chatboxAppeared, const CHARACTER_TEAM_TYPE teamType);
 
-	class View_ObservedUserInfo : public View
-	{
-	public:
-		View_ObservedUserInfo(i3UIScene* scene);
-		virtual ~View_ObservedUserInfo();
+	i3UIFrameWnd* m_frameWnd_R;
+	i3UIFrameWnd* m_frameWnd_B;
+	REAL32 m_origposY;
+	INT32 m_currUserIdx;
+};
 
-		void TurnOn(const INT32 arg);
-		void Refresh(const INT32 arg);
-		void ChangeWeaponInfoText(const INT32 arg);
-		void ChangeBulletCountText(const INT32 arg);
-		void ChangeHPGauge(const INT32 arg);
-		void ChangeOnDead(const INT32 arg);
-		void ChangeKillCount(const INT32 arg);
-		void ChangeAssistCount(const INT32 arg);
-		void HideHelmetProtectionImg(const INT32 arg);
-		void HazeMode(const INT32 arg);
-		virtual bool SameOfUserIdx(INT32 Idx) override { return m_currUserIdx == Idx ? true : false; }
+class View_ObservedUserInfo : public View
+{
+public:
+	View_ObservedUserInfo(i3UIScene* scene);
+	virtual ~View_ObservedUserInfo();
 
-	private:
-		i3UIFrameWnd* m_frameWnd;
-		i3UIImageBoxEx* m_clanmarkCtrl;
-		INT32 m_currUserIdx;
-	};
+	void TurnOn(const INT32 arg);
+	void Refresh(const INT32 arg);
+	void ChangeWeaponInfoText(const INT32 arg);
+	void ChangeBulletCountText(const INT32 arg);
+	void ChangeHPGauge(const INT32 arg);
+	void ChangeOnDead(const INT32 arg);
+	void ChangeKillCount(const INT32 arg);
+	void ChangeAssistCount(const INT32 arg);
+	void HideHelmetProtectionImg(const INT32 arg);
+	void HazeMode(const INT32 arg);
+	virtual bool SameOfUserIdx(INT32 Idx) override { return m_currUserIdx == Idx ? true : false; }
 
-	class Context : public i3::shared_ginst<Context>
-	{
-	public:
-		Context();
-		virtual ~Context();
+private:
+	i3UIFrameWnd* m_frameWnd;
+	i3UIImageBoxEx* m_clanmarkCtrl;
+	INT32 m_currUserIdx;
+};
 
-		void Register(View* view);
-		void Clear();
-		void Notify(const EVENT_TYPE evt, const INT32 arg);
-		bool SameOfUserIdx(INT32 Idx);
-	private:
-		i3::vector<View*> m_viewList;
-	};
+class Context : public i3::shared_ginst<Context>
+{
+public:
+	Context();
+	virtual ~Context();
+
+	void Register(View* view);
+	void Clear();
+	void Notify(const EVENT_TYPE evt, const INT32 arg);
+	bool SameOfUserIdx(INT32 Idx);
+
+private:
+	i3::vector<View*> m_viewList;
+};
 }
 
 class UIHUDObserver : public UIHUDBase
@@ -113,11 +115,15 @@ public:
 
 	virtual void _InitializeAtLoad(i3UIScene* scene) override;
 	virtual void _ClearAtUnload(i3UIScene* scene) override;
-	virtual void OnCreate(i3GameNode * parent) override;
+	virtual void OnCreate(i3GameNode* parent) override;
+	virtual void OnLoadAllScenes() override;
+	virtual bool OnEntranceStart(void* pArg1 = nullptr, void* pArg2 = nullptr) override;
+	virtual void SetVisible(bool bTrue = true, REAL32 tm = 0.f) override;
 	virtual bool OnExitStart() override;
 	virtual void OnUpdate(REAL32 tm) override;
 
 private:
+	void _HidePost315ObserverFrames();
 	INT32 _CheckSomeoneHPChanged();
 	INT32 _CheckBulletCountChanged();
 

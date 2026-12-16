@@ -137,6 +137,8 @@ public:
 
 	BOOL m_bMacAddressCheck;
 	INT32 m_i32HackKickType;
+	BOOL m_bDebugTitleStatsEnabled;
+	INT32 m_i32DebugTitleStatsUID;
 
 	char m_strEnterPass[NET_SERVER_PW];
 	//------------------------------------------------------------------------------------------------------
@@ -420,6 +422,10 @@ public:
 	// Database config
 	bool InsertDatabaseConfig(DATABASE_CONFIG* pDBConfig) { return m_DatabaseConfig.InsertDatabaseConfig(pDBConfig); }
 	CDBConfig* GetDatabaseConfig(char* pszDBName) { return m_DatabaseConfig.FindDatabaseConfig(pszDBName); }
+	BOOL IsDebugTitleStatsEnabled(T_UID uid) const
+	{
+		return m_bDebugTitleStatsEnabled && uid == static_cast<T_UID>(m_i32DebugTitleStatsUID);
+	}
 
 	GIFT_BUY_RANKING* GetGiftBuyRanking(void) { return &m_GiftBuyRanking; };
 

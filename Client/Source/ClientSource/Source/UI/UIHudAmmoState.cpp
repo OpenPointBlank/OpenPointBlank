@@ -63,6 +63,18 @@ void UIHudAmmoState::InitializeAtLoad(i3UIScene* pScene)
 	m_EquipImgSet[C5] = FindControl<i3UIButtonImageSet*>(pScene, "am_ImgSet_Bomb");
 	m_EquipImgSet[MISSION] = FindControl<i3UIButtonImageSet*>(pScene, "am_ImgSet_Mission");
 	hc::btn_set_shape(m_EquipImgSet[MISSION], HUD::IS_HAVE_MISSION_OBJ);
+
+	if (i3UIFrameWnd* pAmmoWnd = GetFrameWnd(0))
+	{
+		if (i3UIControl* pAcc = static_cast<i3UIControl*>(pAmmoWnd->FindChildByName("am_ImgSet_Accessory", false)))
+			pAcc->EnableCtrl(false);
+		if (i3UIControl* pExtra = static_cast<i3UIControl*>(pAmmoWnd->FindChildByName("i3UIButtonImageSet16", false)))
+			pExtra->EnableCtrl(false);
+		for (i3GameNode* pChild = pAmmoWnd->getFirstChild(); pChild != nullptr; pChild = pChild->getNext())
+		{
+			if (i3::same_of<i3UIFrameWnd*>(pChild)) static_cast<i3UIFrameWnd*>(pChild)->EnableCtrl(false);
+		}
+	}
 }
 
 void UIHudAmmoState::chang_ammo_show_type(INT32 show_type)

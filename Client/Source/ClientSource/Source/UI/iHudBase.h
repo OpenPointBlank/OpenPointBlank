@@ -20,6 +20,7 @@ public:
 
 	const i3UIFrameWnd* getFrameWnd(size_t idx) const;
 	i3UIFrameWnd* getFrameWnd(size_t idx);
+	size_t size() const { return m_list.size(); }
 
 private:
 	i3::vector<i3UIFrameWnd*> m_list;
@@ -62,6 +63,7 @@ public:
 	void AddFrameWnd(i3UIFrameWnd*);
 	i3UIFrameWnd* GetFrameWnd(size_t idx = 0) { return m_FrameList.getFrameWnd(idx); }
 	const i3UIFrameWnd* GetFrameWnd(size_t idx = 0) const { return m_FrameList.getFrameWnd(idx); }
+	size_t GetFrameWndCount() const { return m_FrameList.size(); }
 	void ClearFrameWnd() { m_FrameList.clear(); }
 
 public:

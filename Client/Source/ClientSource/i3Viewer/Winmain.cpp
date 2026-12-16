@@ -46,6 +46,7 @@
 #include "DebugPanel.h"
 #endif
 
+#include "DebugPanel.h"
 
 #if defined(_XIGNCODE_)
 xstatus XCALL MyUserInfoCallBack(xuint iid, xstr buffer, xsize size, xpvoid context)
@@ -697,6 +698,8 @@ int APIENTRY _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCm
 
 	__startlog(ExecName);
 	// MessageBox(0, lpCmdLine, 0, 0);
+	MessageBox(g_hwndMain, "Welcome To I3Viewer", "Info", MB_OK);
+	I3PRINTLOG(I3LOG_VIEWER, "DEBUG ENABLED");
 	I3PRINTLOG(I3LOG_VIEWER, "startLog");
 #if defined(I3_DEBUG) || defined(BUILD_RELEASE_QA_VERSION)
 	I3PRINTLOG(I3LOG_VIEWER, lpCmdLine);

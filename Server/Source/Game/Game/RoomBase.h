@@ -39,7 +39,7 @@ struct TYPE_ROOM_INFO
 	UINT64 m_ui64BattleUID; // 배틀 고유 인덱스. ZLog 에 사용
 
 	INT32
-	    _i32StageType; //킬 포인트, 피노를 세팅하기 위한값, 게임 모드가 들어감 모드 인덱스 //내부에서 사용하기 위해서 사용 이중변수임..쩝.
+	_i32StageType; //킬 포인트, 피노를 세팅하기 위한값, 게임 모드가 들어감 모드 인덱스 //내부에서 사용하기 위해서 사용 이중변수임..쩝.
 	INT32 _i32MiStateType; // 미션 스테이트
 
 	INT32 _i32MainSlotIdx;
@@ -134,10 +134,10 @@ struct TYPE_ROOM_INFO
 
 	// 유저슬롯체크 구조개선	2014.03.28
 	ROOM_READY_OPTION
-	    m_eReadyOption;     // 게임 시작 체크 조건 1. 한팀에 대해 체크 2. 양팀에 대해 체크 3. 모두 레디해야 시작 가능
+	m_eReadyOption;         // 게임 시작 체크 조건 1. 한팀에 대해 체크 2. 양팀에 대해 체크 3. 모두 레디해야 시작 가능
 	INT8 m_i8PersonAtLeast; // m_eReadyOption 조건이 1 혹은 2일때 체크하는 최소요구 인원수
 	ROOM_JOIN_OPTION
-	    m_eJoinOption; // 방 조인시 배정받는 슬롯번호 조건 1. 빈슬롯중 제일 적은 번호로 2. 빈슬롯중 제일 적은 번호로 가되 기존 유저가 있는 팀으로
+	m_eJoinOption; // 방 조인시 배정받는 슬롯번호 조건 1. 빈슬롯중 제일 적은 번호로 2. 빈슬롯중 제일 적은 번호로 가되 기존 유저가 있는 팀으로
 	ROOM_PRESTART_OPTION m_ePreStartOption;
 
 	UINT8 m_ui8PlayRoundCound[SLOT_MAX_COUNT];
@@ -323,6 +323,7 @@ public:
 
 	UINT8 GetAtkDefChange();
 	UINT8 GetWinTeamCurRound(UINT8 ui8WinTeam);
+	TEAM_TYPE GetAllDeathTeamRoles() const;
 
 	virtual BOOL CheckSubType(UINT8 ui8SubType);
 	virtual BOOL SetRoomOption(UINT32 ui32StageID)
@@ -335,7 +336,7 @@ public:
 
 	virtual BOOL CheckMatchEnd() { return FALSE; }                    // 게임 종료 조건 검사
 	virtual BOOL CheckRoundStart() { return TRUE; }                   // 라운드 시작 조건 검사
-	virtual BOOL CheckRoundEnd(UINT32 ui32RTServer) { return FALSE; } // 라운드 종료 조건 검사
+	virtual BOOL CheckRoundEnd(UINT32 ui32RTServer) { return FALSE; } // 라운드 종료 후 결과 반영
 
 	virtual BOOL UserGiveUpBattle(INT32 i32SlotIdx) { return FALSE; }
 	virtual void UserKillBounsV1(INT32 i32SlotIdx, UINT32 ui32DeathType, UINT32 ui32DeathMyState,
@@ -450,6 +451,9 @@ public:
 	virtual STAGE_ID GetRandMap(STAGE_ID eStageID) { return eStageID; }
 
 	virtual bool IsDinoUser(INT32 i32SlotIdx) { return false; }
+
+	virtual BOOL CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType,
+	                                    UINT8& ui8OutWinTeam); // Relay/P2P 라운드 종료 조건 검사
 };
 
 #endif

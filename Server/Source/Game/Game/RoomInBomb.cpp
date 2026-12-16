@@ -146,6 +146,7 @@ BOOL CRoomInBomb::SetRoomOption(UINT32 ui32StageID)
 	m_pInfo->_InfoBasic._StageID = ui32StageID;
 
 	m_ui32RoundCount = g_MissionRoundCountTable[(m_pInfo->_InfoAdd._SubType & 0x0F)];
+	m_ui16BombTime = (10 == g_pContextMain->GetMaxPerson(ui32StageID)) ? 25 : 42;
 
 	m_pInfo->m_eReadyOption = ROOM_READY_BOTH_TEAM;
 	m_pInfo->m_i8PersonAtLeast = 1;
@@ -173,6 +174,73 @@ BOOL CRoomInBomb::CheckRoundEnd(UINT32 ui32RTServer)
 	m_pInfo->_aui16TotalRoundCount[m_pInfo->_ui8RoundWinTeam]++;
 
 	return TRUE;
+}
+
+BOOL CRoomInBomb::CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam)
+{
+	UINT8 ui8EndTimeIdx = (m_pInfo->_InfoAdd._SubType & 0xF0) >> 4;
+	UINT32 ui32NowTime = (ui32RTServer >= m_pInfo->_ui32RTRoundStart) ? (ui32RTServer - m_pInfo->_ui32RTRoundStart) : 0;
+
+	if (SERVER_VALUE_UNKNOWN != m_i32BombInstallSlotIdx)
+	{
+		if (SERVER_VALUE_UNKNOWN != m_i32BombUnInstallSlotIdx)
+		{
+			ui8OutEndType = MISSION_END_UNINSTALL;
+			ui8OutWinTeam = TEAM_BLUE_WIN;
+			return TRUE;
+		}
+
+		if (ui32RTServer >= m_ui32RTBombInstall && (ui32RTServer - m_ui32RTBombInstall) > m_ui16BombTime)
+		{
+			ui8OutEndType = MISSION_END_BOMBFIRE;
+			ui8OutWinTeam = TEAM_RED_WIN;
+			return TRUE;
+		}
+	}
+
+	if (ui32NowTime < 5) return FALSE;
+
+	if (ui32NowTime > g_TeamTimeTable[ui8EndTimeIdx])
+	{
+		ui8OutEndType = MISSION_END_TIMEOUT;
+		ui8OutWinTeam = TEAM_BLUE_WIN;
+		return TRUE;
+	}
+
+	switch (GetAllDeathTeamRoles())
+	{
+	case TEAM_BOTH:
+		ui8OutEndType = MISSION_END_ALLDEATH;
+		if (SERVER_VALUE_UNKNOWN == m_i32BombInstallSlotIdx)
+		{
+			ui8OutWinTeam = TEAM_BLUE_WIN;
+		}
+		else
+		{
+			INT32 i32RemainRound = (INT32)g_TeamTimeTable[ui8EndTimeIdx] - (INT32)ui32NowTime;
+			INT32 i32BombElapsed =
+			    (ui32RTServer >= m_ui32RTBombInstall) ? (INT32)(ui32RTServer - m_ui32RTBombInstall) : 0;
+			INT32 i32RemainBomb = (INT32)m_ui16BombTime - i32BombElapsed;
+			if (i32RemainRound > i32RemainBomb)
+				ui8OutWinTeam = TEAM_RED_WIN;
+			else
+				ui8OutWinTeam = TEAM_BLUE_WIN;
+		}
+		return TRUE;
+
+	case TEAM_RED:
+		if (SERVER_VALUE_UNKNOWN != m_i32BombInstallSlotIdx) break;
+		ui8OutEndType = MISSION_END_ALLDEATH;
+		ui8OutWinTeam = TEAM_BLUE_WIN;
+		return TRUE;
+
+	case TEAM_BLUE:
+		ui8OutEndType = MISSION_END_ALLDEATH;
+		ui8OutWinTeam = TEAM_RED_WIN;
+		return TRUE;
+	}
+
+	return FALSE;
 }
 
 BOOL CRoomInBomb::CheckMatchEnd()

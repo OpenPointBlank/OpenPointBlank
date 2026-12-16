@@ -2518,6 +2518,13 @@ void gstatemgr::_Process_EVENT_ARMEDBOMB_BATTLE(INT32 Arg, const i3::user_data& 
 			}
 			else
 			{
+				if (pChara->getWeaponContext()->getWeapon(WEAPON_SLOT_MISSION) == nullptr &&
+				    MyRoomInfoContext::i()->getStage()->IsModeforModeType(STAGE_MODE_BOMB))
+				{
+					T_ItemID Itemid = MAKE_ITEM_FLAG(ITEM_EVENT_TYPE_NONE, ITEM_TYPE_MISSION, WEAPON_CLASS_MISSION,
+					                                 WEAPON::getItemIndex(WEAPON::C4));
+					pChara->Cmd_CreateWeapon(WEAPON_SLOT_MISSION, Itemid);
+				}
 				pChara->Cmd_DropWeapon(WEAPON_SLOT_MISSION, &vPos);
 			}
 		}

@@ -335,7 +335,9 @@ bool UIPhaseSelectServer::OnEvent(UINT32 event, i3ElementBase* pObj, UINT32 para
 
 	//UITopMenu_V15 * pTop = GetMainFrame()->GetTopMenu_V15();
 	//if( pTop != nullptr)
+	//{
 	//	pTop->cb_tmenu_gauge(false);
+	//}
 }
 
 /*virtual*/ bool UIPhaseSelectServer::OnExitStart(void)

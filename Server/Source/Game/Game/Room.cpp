@@ -5218,14 +5218,25 @@ BOOL CRoom::_OnUpdateRoundMany_M()
 		m_Info._InfoAdd._NowIngTime = static_cast<UINT16>(ui32RTServer - m_Info._ui32RTRoundStart);
 
 		//  튜토리얼은 예외적으로 게임 서버에서 처리
-		if (!IsTutorialMode()) break;
-		if (m_pRoomMode->CheckRoundEnd(ui32RTServer))
-		{ // Round 종료
-			if (1 == g_pContextMain->GetContentsVersion(CONTENTS_CALCULATE_POINT))
-			{
-				m_pRoomMode->SetRoundDataCount();
+		if (IsTutorialMode())
+		{
+			if (m_pRoomMode->CheckRoundEnd(ui32RTServer))
+			{ // Round 종료
+				if (1 == g_pContextMain->GetContentsVersion(CONTENTS_CALCULATE_POINT))
+				{
+					m_pRoomMode->SetRoundDataCount();
+				}
+				_SetMissionState_M(MISSION_STATE_FREE);
 			}
-			_SetMissionState_M(MISSION_STATE_FREE);
+		}
+		else if (m_ui8BattleType != BATTLE_SERVER_TYPE_DEDICATION && m_ui8BattleType != BATTLE_SERVER_TYPE_NONE)
+		{
+			UINT8 ui8RoundEndType = MISSION_END_TIMEOUT;
+			UINT8 ui8RoundWinTeam = TEAM_DRAW;
+			if (m_pRoomMode->CheckRoundEndCondition(ui32RTServer, ui8RoundEndType, ui8RoundWinTeam))
+			{
+				SetRoundEnd(ui8RoundEndType, ui8RoundWinTeam);
+			}
 		}
 	}
 	break;
@@ -6706,7 +6717,7 @@ INT32 CRoom::GMResume(INT32 i32WorkIdx, INT32 i32SlotIdx)
 	return EVENT_ERROR_SUCCESS;
 }
 
-void CRoom::MissionTouchDown(CUserSession* pSession)
+void CRoom::MissionTouchDown(CUserSession* pSession, INT32 i32ThreadIdx)
 {
 	if (m_pRoomMode->MissionTouchDown(pSession, pSession->m_i32SlotIdx, GetRoomBattleTime()))
 	{
@@ -6715,25 +6726,25 @@ void CRoom::MissionTouchDown(CUserSession* pSession)
 		{
 		case 4:
 		{
-			MedalMissionCheck(MODULE_CAST_THREAD_IDX, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN_GAME_MAKER);
+			MedalMissionCheck(i32ThreadIdx, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN_GAME_MAKER);
 			SetUserMissionCard(pSession, ACTION_ID_TOUCHDOWN_GAME_MAKER);
 		}
 		break;
 		case 3:
 		{
-			MedalMissionCheck(MODULE_CAST_THREAD_IDX, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN_HATTRICK);
+			MedalMissionCheck(i32ThreadIdx, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN_HATTRICK);
 			SetUserMissionCard(pSession, ACTION_ID_TOUCHDOWN_HATTRICK);
 		}
 		break;
 		case 2:
 		{
-			MedalMissionCheck(MODULE_CAST_THREAD_IDX, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN_ACE_ATTACKER);
+			MedalMissionCheck(i32ThreadIdx, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN_ACE_ATTACKER);
 			SetUserMissionCard(pSession, ACTION_ID_TOUCHDOWN_ACE_ATTACKER);
 		}
 		break;
 		case 1:
 		{
-			MedalMissionCheck(MODULE_CAST_THREAD_IDX, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN);
+			MedalMissionCheck(i32ThreadIdx, pSession, MEDAL_MC_ACTION_ID_TOUCHDOWN);
 			SetUserMissionCard(pSession, ACTION_ID_TOUCHDOWN);
 		}
 		break;

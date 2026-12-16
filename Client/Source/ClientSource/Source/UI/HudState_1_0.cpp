@@ -19,6 +19,24 @@ const REAL32 perido_time = 0.002f;
 static REAL32 delta_sec = 0.f;
 
 void act_bullet_ani(hs_1_0::control& control);
+
+void hide_unmanaged_ammo_children(i3UIFrameWnd* player_wnd)
+{
+	if (player_wnd == nullptr) return;
+
+	if (i3UIControl* pAcc = static_cast<i3UIControl*>(player_wnd->FindChildByName("am_ImgSet_Accessory", false)))
+	{
+		pAcc->EnableCtrl(false);
+	}
+
+	for (i3GameNode* pChild = player_wnd->getFirstChild(); pChild != nullptr; pChild = pChild->getNext())
+	{
+		if (i3::same_of<i3UIFrameWnd*>(pChild))
+		{
+			static_cast<i3UIFrameWnd*>(pChild)->EnableCtrl(false);
+		}
+	}
+}
 }
 
 //- hs_1_0 ------------------------------------//
@@ -110,6 +128,8 @@ void hs_1_0::set_control(hs_1_0::control& control, i3UIScene* pScene)
 	control.AddScore = 0;
 	control.ResultScore = 0;
 	control.ScoreColorTime = 0.f;
+
+	inner::hide_unmanaged_ammo_children(control.player_wnd);
 }
 
 void hs_1_0::show_player_hud(hs_1_0::control& control)
@@ -118,6 +138,7 @@ void hs_1_0::show_player_hud(hs_1_0::control& control)
 
 	control.player_wnd->EnableCtrl(true);
 	control.dino_wnd->EnableCtrl(true);
+	inner::hide_unmanaged_ammo_children(control.player_wnd);
 
 	//player : 공통으로 사용된다.
 	control.player_bg->EnableCtrl(true);
@@ -152,6 +173,7 @@ void hs_1_0::show_dino_hud(hs_1_0::control& control)
 
 	control.dino_wnd->EnableCtrl(true);
 	control.player_wnd->EnableCtrl(true);
+	inner::hide_unmanaged_ammo_children(control.player_wnd);
 
 	//player : 공통으로 사용된다.
 	control.player_bg->EnableCtrl(true);

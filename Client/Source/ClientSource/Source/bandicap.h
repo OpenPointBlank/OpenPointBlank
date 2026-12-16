@@ -185,7 +185,7 @@ struct BCAP_CONFIG
 
 	BOOL IncludeCursor;    // 녹화된 영상에 마우스 커서도 포함시킬지 여부 결정
 	BOOL AdjustAudioMixer; // 원활한 소리 캡처를 위해 오디오 믹서 설정을 자동으로 변경할지 여부 결정(스테레오 믹스 조절)
-	//	BOOL	UseWASAPI;				// 오디오 캡처에 WASAPI 사용하기
+	                       //	BOOL	UseWASAPI;				// 오디오 캡처에 WASAPI 사용하기
 };
 
 
@@ -316,7 +316,6 @@ public:
 			m_hDll = LoadLibrary(BANDICAP_RELEASE_DLL_FILE_NAME);
 			if (m_hDll == NULL)
 			{
-				ASSERT(0);
 				return BCERR_LOAD_LIBRARY_FAIL;
 			}
 		}

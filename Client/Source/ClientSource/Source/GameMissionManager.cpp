@@ -366,6 +366,18 @@ void CGameMissionManager::_ProcessInBattleForBlastMode(REAL32 rDeltatime)
 				{ // 해당 유저는 중이 아닙니다.
 					bCheckCancel = true;
 				}
+				else if (bHost && (i != mySlotIdx))
+				{
+					if (rDeltatime < 0.25f)
+						m_rWhoInstallCheckTime[i] += rDeltatime;
+					else
+						m_rWhoInstallCheckTime[i] += 0.25f;
+
+					if (m_rWhoInstallCheckTime[i] > 1.f)
+					{
+						bCheckCancel = true;
+					}
+				}
 
 				if (bCheckCancel)
 				{ // 설치가 취소되었습니다.
@@ -382,8 +394,8 @@ void CGameMissionManager::_ProcessInBattleForBlastMode(REAL32 rDeltatime)
 					m_fBombInstallingTimer[i] -= rDeltatime;
 					if (m_fBombInstallingTimer[i] <= 0.f)
 					{ // Armed
-						if (bHost && (i == mySlotIdx))
-						{ // 방장 자신만 처리하도록 합시다
+						if (bHost)
+						{ // Relay/P2P 방장이 모든 슬롯의 설치 완료를 중계합니다
 							SendInstallComplete(i);
 						}
 						m_fBombInstallingTimer[i] = 0.f;
@@ -539,7 +551,7 @@ void CGameMissionManager::_ProcessInstalledForBlastMode(REAL32 rDeltatime)
 					m_fBombUninstallingTimer[i] -= rDeltatime;
 					if (m_fBombUninstallingTimer[i] <= 0.f)
 					{ // 해체 성공
-						if (bHost && (i == mySlotIdx))
+						if (bHost)
 						{
 							SendUninstallComplete(i);
 						}
@@ -759,6 +771,18 @@ void CGameMissionManager::_ProcessInBattleForRunAwayMode(REAL32 rDeltatime)
 				{ // 해당 유저는 중이 아닙니다.
 					bCheckCancel = true;
 				}
+				else if (bHost && (i != mySlotIdx))
+				{
+					if (rDeltatime < 0.25f)
+						m_rWhoInstallCheckTime[i] += rDeltatime;
+					else
+						m_rWhoInstallCheckTime[i] += 0.25f;
+
+					if (m_rWhoInstallCheckTime[i] > 1.f)
+					{
+						bCheckCancel = true;
+					}
+				}
 
 				if (bCheckCancel)
 				{ // 설치가 취소되었습니다.
@@ -775,8 +799,8 @@ void CGameMissionManager::_ProcessInBattleForRunAwayMode(REAL32 rDeltatime)
 					m_fBombInstallingTimer[i] -= rDeltatime;
 					if (m_fBombInstallingTimer[i] <= 0.f)
 					{ // Armed
-						if (bHost && (i == mySlotIdx))
-						{ // 방장 자신만 처리하도록 합시다
+						if (bHost)
+						{ // Relay/P2P 방장이 모든 슬롯의 설치 완료를 중계합니다
 							SendInstallComplete(i);
 						}
 						m_fBombInstallingTimer[i] = 0.f;

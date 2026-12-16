@@ -11,6 +11,7 @@ class CRoomInRunAway : public CRoomBase
 	UINT8 m_ui8BonusTouchDownExp; // 터치다운 수행 점수
 
 	UINT8 m_ui8AccTouchDownCount[SLOT_MAX_COUNT]; // 터치다운 설치 횟수
+	BOOL m_bRoundTouchDown;
 
 protected:
 public:
@@ -28,6 +29,7 @@ public:
 	virtual void SetRoundStart();
 
 	virtual BOOL CheckRoundEnd(UINT32 ui32RTServer);
+	virtual BOOL CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam);
 	virtual BOOL CheckMatchEnd();
 
 	virtual INT32 GetWinTeam();

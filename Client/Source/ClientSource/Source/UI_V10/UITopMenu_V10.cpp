@@ -1379,7 +1379,7 @@ void UITopMenu_V10::_SetMoney()
 }
 
 //------------------------------------------------------------------------------//
-//							Received Game Eent Functions						//
+//							Received Game Event Functions						//
 //------------------------------------------------------------------------------//
 
 void UITopMenu_V10::RegisterGameEventFunc(GAME_EVENT evt, call_func f)

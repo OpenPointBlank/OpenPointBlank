@@ -567,6 +567,11 @@ BOOL CUserSession::_PacketParsingBattle(i3NetworkPacket* pPacket, i3NetworkPacke
 
 		pPacket->ReadData(&ui32UTemp, sizeof(UINT32));
 		pPacket->ReadData(&ui8BombPosition, sizeof(UINT8));
+		if (pPacket->GetDataFieldSize() >= (sizeof(UINT32) + sizeof(UINT8) + sizeof(INT32) + sizeof(REAL32) * 3))
+		{
+			INT32 i32BombWeapon = 0;
+			pPacket->ReadData(&i32BombWeapon, sizeof(INT32));
+		}
 		pPacket->ReadData(ar32BombVecPos, sizeof(REAL32) * 3); // 2009.06.22 정순구 C4 설치 위치 추가
 		if (ui32UTemp < SLOT_MAX_COUNT)
 		{
@@ -609,23 +614,34 @@ BOOL CUserSession::_PacketParsingBattle(i3NetworkPacket* pPacket, i3NetworkPacke
 	break;
 	case PROTOCOL_BATTLE_MISSION_DEFENCE_INFO_REQ: //방장
 	{
-		//CHECKVALID_ROOM;
+		CHECKVALID_ROOM;
 
-		//DEFENCE_INFO Defence_Info;
-		//pPacket->ReadData(&Defence_Info, sizeof(DEFENCE_INFO));
-		//I3TRACE("[PROTOCOL_BATTLE_MISSION_DEFENCE_INFO_REQ] DEBUG obj[%d][%d],User0[%d][%d],User1[%d][%d],User2[%d][%d],User3[%d][%d]\n",
-		//		Defence_Info._nObjectHP[0],Defence_Info._nObjectHP[1],
-		//		Defence_Info._nUserDamage[0][0],Defence_Info._nUserDamage[1][0],
-		//		Defence_Info._nUserDamage[0][1],Defence_Info._nUserDamage[1][1],
-		//		Defence_Info._nUserDamage[0][2],Defence_Info._nUserDamage[1][2],
-		//		Defence_Info._nUserDamage[0][3],Defence_Info._nUserDamage[1][3]);
-		//
-		//if( m_pRoom->GetBattleType() != BATTLE_SERVER_TYPE_DEDICATION )
-		//	m_pRoom->MissionObjectDefence(this, &Defence_Info);
-		//else
-		//{
-		//	_SendErrorMessage( m_WorkThreadIdx, EVENT_ERROR_FAIL, ProtocolID, KILL_REASON_HACK_PACKET, "Hack Packet - Defense Mode" );
-		//}
+		DEFENCE_INFO Defence_Info;
+		pPacket->ReadData(&Defence_Info, sizeof(DEFENCE_INFO));
+
+		if (m_pRoom->GetBattleType() != BATTLE_SERVER_TYPE_DEDICATION)
+		{
+			m_pRoom->MissionObjectDefence(this, &Defence_Info);
+		}
+	}
+	break;
+	case PROTOCOL_BATTLE_MISSION_TOUCHDOWN_REQ: //방장 (Relay / P2P)
+	{
+		CHECKVALID_ROOM;
+
+		INT32 i32TouchDownSlotIdx = SERVER_VALUE_UNKNOWN;
+		pPacket->ReadData(&i32TouchDownSlotIdx, sizeof(INT32));
+
+		if (m_pRoom->GetBattleType() != BATTLE_SERVER_TYPE_DEDICATION &&
+		    m_i32SlotIdx == m_pRoom->m_Info._i32MainSlotIdx && i32TouchDownSlotIdx >= 0 &&
+		    i32TouchDownSlotIdx < SLOT_MAX_COUNT)
+		{
+			CUserSession* pTouchDownSession = m_pRoom->GetSession(i32TouchDownSlotIdx);
+			if (pTouchDownSession != NULL)
+			{
+				m_pRoom->MissionTouchDown(pTouchDownSession, m_WorkThreadIdx);
+			}
+		}
 	}
 	break;
 	case PROTOCOL_BATTLE_MISSION_DEATHBLOW_REQ: //모든 클라이언트 공룡 임무 (DEATH BLOW)

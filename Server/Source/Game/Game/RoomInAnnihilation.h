@@ -30,6 +30,7 @@ public:
 	                             UINT32 ui32DeathEnemyState, UINT32 ui32RTBattle);
 
 	virtual BOOL CheckRoundEnd(UINT32 ui32RTServer);
+	virtual BOOL CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam);
 	virtual BOOL CheckMatchEnd();
 
 	virtual INT32 GetWinTeam();

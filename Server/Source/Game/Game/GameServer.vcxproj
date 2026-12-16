@@ -106,7 +106,9 @@ copy $(TargetPath) "../../Bin/"
       <PreprocessorDefinitions>LOCALE_TOTAL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <MinimalRebuild>false</MinimalRebuild>
       <TreatWarningAsError>true</TreatWarningAsError>
+      <DisableSpecificWarnings>4566;4840;5208;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <AdditionalOptions>/Zm150  -Zm150 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <ResourceCompile>

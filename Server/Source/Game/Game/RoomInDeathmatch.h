@@ -5,32 +5,34 @@
 
 class CRoomInDeathmatch : public CRoomBase
 {
-	I3_CLASS_DEFINE( CRoomInDeathmatch );
+	I3_CLASS_DEFINE(CRoomInDeathmatch);
 
 protected:
-	TYPE_ROOM_GET_EXPPOINT_VALUES		m_stExpPointValues4VS4;
+	TYPE_ROOM_GET_EXPPOINT_VALUES m_stExpPointValues4VS4;
 
 public:
 	CRoomInDeathmatch();
 	virtual ~CRoomInDeathmatch();
 
-	virtual BOOL			OnCreate( TYPE_ROOM_INFO* pRoomInfo );
-	void					OnDestroy();
+	virtual BOOL OnCreate(TYPE_ROOM_INFO* pRoomInfo);
+	void OnDestroy();
 
-	virtual BOOL			SetRoomOption( UINT32	ui32StageID );
+	virtual BOOL SetRoomOption(UINT32 ui32StageID);
 
-	virtual BOOL			CheckRoundEnd( UINT32 ui32RTServer );
-	virtual BOOL			CheckMatchEnd();
+	virtual BOOL CheckRoundEnd(UINT32 ui32RTServer);
+	virtual BOOL CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam);
+	virtual BOOL CheckMatchEnd();
 
-	virtual INT32			GetWinTeam();
-	virtual void			GetBasicExpPoint( INT32 i32Win, TYPE_ROOM_GET_EXPPOINT_V1* pstGetExpPoint );
+	virtual INT32 GetWinTeam();
+	virtual void GetBasicExpPoint(INT32 i32Win, TYPE_ROOM_GET_EXPPOINT_V1* pstGetExpPoint);
 
-	virtual REAL32			GetSubPercentOfUnusualEnd( INT32 i32Win );
+	virtual REAL32 GetSubPercentOfUnusualEnd(INT32 i32Win);
 
-	virtual BOOL			CheckVoteTime( UINT32 ui32ServerTime );
+	virtual BOOL CheckVoteTime(UINT32 ui32ServerTime);
 
-	virtual void			AddStartBattlePacket( PACKET_BATTLE_STARTBATTLE_ACK* pPacket, CUserSession * pSession, UINT32 ui32RTBattle );
-	virtual void			GetRoomNowScore( ROOM_NOW_SCORE* pRoomNowScore, UINT32 ui32RTServer );
+	virtual void AddStartBattlePacket(PACKET_BATTLE_STARTBATTLE_ACK* pPacket, CUserSession* pSession,
+	                                  UINT32 ui32RTBattle);
+	virtual void GetRoomNowScore(ROOM_NOW_SCORE* pRoomNowScore, UINT32 ui32RTServer);
 };
 
 #endif

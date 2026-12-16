@@ -59,6 +59,8 @@ public:
 
 	virtual void OnCreate(i3GameNode* pParent) override;
 	virtual void OnLoadAllScenes() override;
+	virtual bool OnEntranceStart(void* pArg1 = nullptr, void* pArg2 = nullptr) override;
+	virtual void SetVisible(bool bTrue = true, REAL32 tm = 0.f) override;
 
 	virtual void OnUpdate(REAL32 rDeltaSeconds) override;
 	virtual void ProcessGameEvent(GAME_EVENT evt, INT32 Arg, const i3::user_data& UserData) override;
@@ -78,6 +80,7 @@ public:
 
 private:
 	void SetUsableAllHud(); //Hud Uint Test 함수에서 사용한다. 함부로 사용하지 말것
+	void _HideUnclaimedControls();
 
 public:
 	void OnEvent(GAME_EVENT type, INT32, const i3::user_data& UserData);
@@ -86,6 +89,8 @@ public:
 private:
 	typedef i3::vector<hud_util::Context> HudContextList;
 	HudContextList m_hudContextList;
+	i3UIScene* m_pMainHudScene;
+	i3::vector<i3UIControl*> m_unclaimedControls;
 	bool is_complete_respawn;       //게임 시작후 첫번째 리스폰(update 함수 기능 작동 시작한다.)
 	bool is_load_complete_resource; //리소스 읽기전에 외부 작동 함수 호출에 대한 방어 변수
 	bool is_block_msg_by_visible;   //visible 유무에 따라 외부 작동 함수 호출에 대한 방어 변수

@@ -327,6 +327,30 @@ BOOL CRoomInDefence::CheckRoundEnd(UINT32 ui32RTServer)
 	return TRUE;
 }
 
+BOOL CRoomInDefence::CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam)
+{
+	UINT8 ui8EndTimeIdx = (m_pInfo->_InfoAdd._SubType & 0xF0) >> 4;
+	if (ui32RTServer >= m_pInfo->_ui32RTRoundStart &&
+	    (ui32RTServer - m_pInfo->_ui32RTRoundStart) > g_TeamTimeTable[ui8EndTimeIdx])
+	{
+		ui8OutEndType = MISSION_END_TIMEOUT;
+		ui8OutWinTeam = TEAM_BLUE_WIN;
+		return TRUE;
+	}
+
+	if (m_pui16MiObjectMaxHp[MISSION_FIRST_DEFENCE_OBJECT] > 0 &&
+	    m_pui16MiObjectMaxHp[MISSION_SECOND_DEFENCE_OBJECT] > 0 &&
+	    0 == m_MiDefenceInfo._nObjectHP[MISSION_FIRST_DEFENCE_OBJECT] &&
+	    0 == m_MiDefenceInfo._nObjectHP[MISSION_SECOND_DEFENCE_OBJECT])
+	{
+		ui8OutEndType = MISSION_END_DEFENCE_DESTROY;
+		ui8OutWinTeam = TEAM_RED_WIN;
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
 BOOL CRoomInDefence::CheckMatchEnd()
 {
 	if (m_pInfo->_aui16TotalRoundCount[TEAM_RED] >= m_ui32RoundCount) return TRUE;

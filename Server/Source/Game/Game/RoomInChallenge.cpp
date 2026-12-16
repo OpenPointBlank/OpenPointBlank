@@ -137,6 +137,21 @@ BOOL CRoomInChallenge::CheckRoundEnd(UINT32 ui32RTServer)
 	return TRUE;
 }
 
+BOOL CRoomInChallenge::CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam)
+{
+	UINT8 ui8EndTimeIdx = (m_pInfo->_InfoAdd._SubType & 0xF0) >> 4;
+
+	if (ui32RTServer >= m_pInfo->_ui32RTRoundStart &&
+	    (ui32RTServer - m_pInfo->_ui32RTRoundStart) > g_TeamTimeTable[ui8EndTimeIdx])
+	{
+		ui8OutEndType = MISSION_END_TIMEOUT;
+		ui8OutWinTeam = (UINT8)GetWinTeam();
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
 BOOL CRoomInChallenge::CheckMatchEnd()
 {
 	if ((UINT32)(m_pInfo->_InfoAdd._NowRoundCount) >= m_ui32RoundCount) return TRUE;

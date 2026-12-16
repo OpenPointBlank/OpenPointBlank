@@ -235,6 +235,18 @@ UITabProfileDesignation_V10::UITabProfileDesignation_V10() : m_vecGetDesignation
 {
 	::memset(m_pButtonImage, 0, sizeof(m_pButtonImage));
 	::memset(m_pShapeImage, 0, sizeof(m_pShapeImage));
+	::memset(m_pGainDesigFlag, 0, sizeof(m_pGainDesigFlag));
+	::memset(m_pHavedMedal, 0, sizeof(m_pHavedMedal));
+	::memset(m_pNeedMedal, 0, sizeof(m_pNeedMedal));
+	::memset(m_pNeedTitle, 0, sizeof(m_pNeedTitle));
+	m_pNeedRank = nullptr;
+	m_pScene = nullptr;
+	m_pDesigFmw = nullptr;
+	m_SelectedDesignationIdx = -1;
+	m_OldSelectedDesignationIdx = -1;
+	m_SelectedDesignationReleaseSlotIdx = -1;
+	m_SelectedDesignationChangeSlotIdx = -1;
+	m_DesignationMode = DESIGNATION_MODE_GET;
 	m_nCurShowingDesignationType = 0;
 	m_nCurDesignationSlotCount = 1;
 }
@@ -350,9 +362,10 @@ void UITabProfileDesignation_V10::ProcessGameEvent(GAME_EVENT event, INT32 arg, 
 			I3ASSERT(pParam->m_pCtrl != nullptr);
 			__SetCurrentButton(_GetDesigIdx(pParam->m_pCtrl));
 
-			if (m_OldSelectedDesignationIdx >= 0 && m_OldSelectedDesignationIdx < MAX_DEFAULT_USER_TITLE_COUNT)
+			_ChangeButtonImgState(I3UI_EVT_DBL_CLICKED, m_SelectedDesignationIdx);
+			if (m_OldSelectedDesignationIdx >= 0 && m_OldSelectedDesignationIdx < MAX_DEFAULT_USER_TITLE_COUNT &&
+			    m_pButtonImage[m_OldSelectedDesignationIdx] != nullptr)
 			{
-				_ChangeButtonImgState(I3UI_EVT_DBL_CLICKED, m_SelectedDesignationIdx);
 				m_pButtonImage[m_OldSelectedDesignationIdx]->removeState(I3UI_STATE_SELECTED);
 				m_pButtonImage[m_OldSelectedDesignationIdx]->setModifyState(true);
 			}
@@ -367,9 +380,10 @@ void UITabProfileDesignation_V10::ProcessGameEvent(GAME_EVENT event, INT32 arg, 
 			I3ASSERT(pParam->m_pCtrl != nullptr);
 			__SetCurrentButton(_GetDesigIdx(pParam->m_pCtrl));
 
-			if (m_OldSelectedDesignationIdx >= 0 && m_OldSelectedDesignationIdx < MAX_DEFAULT_USER_TITLE_COUNT)
+			_ChangeButtonImgState(I3UI_EVT_CLICKED, m_SelectedDesignationIdx);
+			if (m_OldSelectedDesignationIdx >= 0 && m_OldSelectedDesignationIdx < MAX_DEFAULT_USER_TITLE_COUNT &&
+			    m_pButtonImage[m_OldSelectedDesignationIdx] != nullptr)
 			{
-				_ChangeButtonImgState(I3UI_EVT_CLICKED, m_SelectedDesignationIdx);
 				m_pButtonImage[m_OldSelectedDesignationIdx]->removeState(I3UI_STATE_SELECTED);
 				m_pButtonImage[m_OldSelectedDesignationIdx]->setModifyState(true);
 			}
@@ -555,7 +569,7 @@ void UITabProfileDesignation_V10::_InitTabInfo()
 
 void UITabProfileDesignation_V10::_ChangeButtonImgState(I3UI_EVT _evt, INT32 idx)
 {
-	if (idx < 0 || idx >= MAX_DEFAULT_USER_TITLE_COUNT)
+	if (idx < 0 || idx >= MAX_DEFAULT_USER_TITLE_COUNT || m_pButtonImage[idx] == nullptr)
 	{
 		return;
 	}
@@ -572,6 +586,7 @@ void UITabProfileDesignation_V10::_ChangeButtonImgState(I3UI_EVT _evt, INT32 idx
 			if (m_pButtonImage[idx]->GetShapeIdx() != 2) m_pButtonImage[idx]->SetShapeIdx(0);
 			break;
 		case I3UI_EVT_CLICKED:
+		case I3UI_EVT_DBL_CLICKED:
 			m_pButtonImage[idx]->SetShapeIdx(2);
 			break;
 		}
@@ -587,13 +602,15 @@ void UITabProfileDesignation_V10::_ChangeButtonImgState(I3UI_EVT _evt, INT32 idx
 			if (m_pButtonImage[idx]->GetShapeIdx() != 5) m_pButtonImage[idx]->SetShapeIdx(3);
 			break;
 		case I3UI_EVT_CLICKED:
+		case I3UI_EVT_DBL_CLICKED:
 			m_pButtonImage[idx]->SetShapeIdx(5);
 			break;
 		}
 	}
 
-	// 인덱스 m_OldSelectedDesignationIdx는 바깥에서 체크
-	if (_evt == I3UI_EVT_CLICKED)
+	if ((_evt == I3UI_EVT_CLICKED || _evt == I3UI_EVT_DBL_CLICKED) && m_OldSelectedDesignationIdx >= 0 &&
+	    m_OldSelectedDesignationIdx < MAX_DEFAULT_USER_TITLE_COUNT && m_OldSelectedDesignationIdx != idx &&
+	    m_pButtonImage[m_OldSelectedDesignationIdx] != nullptr)
 	{
 		if (m_pButtonImage[m_OldSelectedDesignationIdx]->GetShapeIdx() < 3)
 			m_pButtonImage[m_OldSelectedDesignationIdx]->SetShapeIdx(0);
@@ -730,12 +747,14 @@ bool UITabProfileDesignation_V10::_CheckDesignationEquip(void)
 
 INT32 UITabProfileDesignation_V10::_GetDesigIdx(i3UIControl* pCtrl)
 {
-	if (i3::same_of<i3UIButton*>(pCtrl))
+	if (i3::same_of<i3UIButton*>(pCtrl) && pCtrl->hasName())
 	{
-		i3::rc_string wstrName = pCtrl->GetNameString();
-		wstrName.erase(0, 10);
-
-		return ::atoi(wstrName.c_str());
+		const char* pszName = pCtrl->GetName();
+		if (i3::generic_is_niequal(pszName, "i3UIButton", 10) && pszName[10] >= '0' && pszName[10] <= '9')
+		{
+			INT32 idx = ::atoi(pszName + 10);
+			if (idx >= 0 && idx < MAX_DEFAULT_USER_TITLE_COUNT) return idx;
+		}
 	}
 	return -1;
 }
@@ -1134,10 +1153,15 @@ void UITabProfileDesignation_V10::_Update_DesignationTree()
 	// OnActivate -> CheckBox 이벤트 핸들링을 막아놓음으로서 렌더링 스테이트값을 고정시킵니다. 추후에 다른컨트롤로 수정해야함(파란 테두리 유지 효과)
 	for (INT32 i = 0; i < MAX_DEFAULT_USER_TITLE_COUNT; i++)
 	{
-		m_pButtonImage[i]->SetShapeIdx(0);
-		if (m_vecGetDesignation[i])
+		if (m_pButtonImage[i] != nullptr)
 		{
-			m_pGainDesigFlag[i]->EnableCtrl(false);
+			INT32 shapeIdx = m_vecGetDesignation[i] ? 3 : 0;
+			if (i == m_SelectedDesignationIdx) shapeIdx += 2;
+			m_pButtonImage[i]->SetShapeIdx(shapeIdx);
+		}
+		if (m_pGainDesigFlag[i] != nullptr)
+		{
+			m_pGainDesigFlag[i]->EnableCtrl(!m_vecGetDesignation[i]);
 		}
 	}
 
@@ -1147,7 +1171,10 @@ void UITabProfileDesignation_V10::_Update_DesignationTree()
 		if (desigSet)
 		{
 			INT32 idxUI = desigSet->desigSetUIIndex;
-			if (idxUI < MAX_DEFAULT_USER_TITLE_COUNT) m_pButtonImage[idxUI]->SetShapeIdx(4);
+			if (idxUI >= 0 && idxUI < MAX_DEFAULT_USER_TITLE_COUNT && m_pButtonImage[idxUI] != nullptr)
+			{
+				m_pButtonImage[idxUI]->SetShapeIdx(idxUI == m_SelectedDesignationIdx ? 5 : 4);
+			}
 		}
 	}
 }

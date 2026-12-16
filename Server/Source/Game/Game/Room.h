@@ -350,7 +350,7 @@ public:
 	INT32 ChangePasswd(CUserSession* pSession, char* pPasswd);
 	INT32 ChangeSlot_U(CUserSession* pSession, INT32 SlotIdx, BOOL bOpen);
 	INT32 ChangePing_CS(CUserSession* pSession, UINT8* pui8Ping);
-	void MissionTouchDown(CUserSession* pSession);
+	void MissionTouchDown(CUserSession* pSession, INT32 i32ThreadIdx = MODULE_CAST_THREAD_IDX);
 	void MissionDeathBlow(CUserSession* pSession, DEATHBLOW_INFO* pInfo);
 	void RequestTeamChange(CUserSession* pSession);
 

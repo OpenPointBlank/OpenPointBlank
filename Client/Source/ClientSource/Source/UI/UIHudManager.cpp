@@ -272,6 +272,7 @@ UIHudManager::UIHudManager()
 	MEMDUMP_NEW(pMultiWeapon, sizeof(UIHudMultiWeapon));
 	m_hudContextList[HUD::MULTIWEAPON] = hud_util::Context(pMultiWeapon, "PBRe_HUD", "PBRe_HUD_Classic");
 
+	m_pMainHudScene = nullptr;
 	is_load_complete_resource = false;
 	is_block_msg_by_visible = false;
 }
@@ -308,13 +309,75 @@ UIHudManager::~UIHudManager()
 	i3::to_lower(name);
 
 	size_t size = m_hudContextList.size();
+	bool matchedMainHudScene = false;
 	for (size_t i = 0; i < size; ++i)
 	{
 		if (hud_util::compare_i3uie_name(m_hudContextList[i], name) == true) //특정 하위 클래스 선별
 		{
+			if (i == HUD::PLAYER_STATE || i == HUD::DASH_BOARD) matchedMainHudScene = true;
 			if (m_hudContextList[i].hud[g_pEnvSet->m_nGameInterface])
 				m_hudContextList[i].hud[g_pEnvSet->m_nGameInterface]->InitializeAtLoad(pScene);
 		}
+	}
+
+	// Hide post-3.15 top-level HUD frames in newer UI packs (e.g. Free, StepUp, TotalKillCount)
+	// that are not claimed by any registered 3.15 iHudBase controller.
+	if (matchedMainHudScene && pScene != nullptr)
+	{
+		m_pMainHudScene = pScene;
+		m_unclaimedControls.clear();
+
+		for (i3GameNode* pChild = pScene->getFirstChild(); pChild != nullptr; pChild = pChild->getNext())
+		{
+			if (!i3::kind_of<i3UIControl*>(pChild)) continue;
+			if (pChild == pScene->getDefToolTip()) continue;
+
+			bool bClaimed = false;
+			for (size_t i = 0; i < size && !bClaimed; ++i)
+			{
+				for (INT32 style = 0; style < HUD::HS_MAX && !bClaimed; ++style)
+				{
+					iHudBase* pHud = m_hudContextList[i].hud[style];
+					if (pHud == nullptr) continue;
+					const size_t frameCnt = pHud->GetFrameWndCount();
+					for (size_t k = 0; k < frameCnt; ++k)
+					{
+						if (pHud->GetFrameWnd(k) == pChild)
+						{
+							bClaimed = true;
+							break;
+						}
+					}
+				}
+			}
+
+			if (!bClaimed)
+			{
+				m_unclaimedControls.push_back(static_cast<i3UIControl*>(pChild));
+			}
+		}
+
+		const char* const kAmmoParentNames[] = {"PlayerAmmoState", "AmmoState"};
+		for (size_t pIdx = 0; pIdx < _countof(kAmmoParentNames); ++pIdx)
+		{
+			i3UIControl* pAmmoParent =
+			    static_cast<i3UIControl*>(pScene->FindChildByName(kAmmoParentNames[pIdx], false));
+			if (pAmmoParent == nullptr) continue;
+
+			if (i3UIControl* pAcc =
+			        static_cast<i3UIControl*>(pAmmoParent->FindChildByName("am_ImgSet_Accessory", false)))
+				m_unclaimedControls.push_back(pAcc);
+			if (i3UIControl* pExtra =
+			        static_cast<i3UIControl*>(pAmmoParent->FindChildByName("i3UIButtonImageSet16", false)))
+				m_unclaimedControls.push_back(pExtra);
+
+			for (i3GameNode* pSub = pAmmoParent->getFirstChild(); pSub != nullptr; pSub = pSub->getNext())
+			{
+				if (i3::same_of<i3UIFrameWnd*>(pSub)) m_unclaimedControls.push_back(static_cast<i3UIControl*>(pSub));
+			}
+		}
+
+		_HideUnclaimedControls();
 	}
 
 	bool isctr1 = i3::generic_is_iequal(pScene->getScriptFile(), i3::string("script\\pbre_game_round_result.lua"));
@@ -342,6 +405,12 @@ UIHudManager::~UIHudManager()
 			m_hudContextList[i].hud[g_pEnvSet->m_nGameInterface]->ClearFrameWnd();
 			m_hudContextList[i].hud[g_pEnvSet->m_nGameInterface]->ClearAtUnload(pScene);
 		}
+	}
+
+	if (pScene == m_pMainHudScene)
+	{
+		m_unclaimedControls.clear();
+		m_pMainHudScene = nullptr;
 	}
 }
 
@@ -422,9 +491,45 @@ void UIHudManager::OnLoadAllScenes()
 		}
 	};
 	std::for_each(m_hudContextList.begin(), m_hudContextList.end(), Fn(pMyChara));
+	_HideUnclaimedControls();
 
 	is_load_complete_resource = true;
 	is_block_msg_by_visible = false;
+}
+
+bool UIHudManager::OnEntranceStart(void* pArg1, void* pArg2)
+{
+	bool res = UIHUDBase::OnEntranceStart(pArg1, pArg2);
+	_HideUnclaimedControls();
+	return res;
+}
+
+void UIHudManager::SetVisible(bool bTrue, REAL32 tm)
+{
+	UIHUDBase::SetVisible(bTrue, tm);
+	if (bTrue)
+	{
+		_HideUnclaimedControls();
+		for (size_t i = 0; i < m_hudContextList.size(); ++i)
+		{
+			iHudBase* pHud = m_hudContextList[i].hud[g_pEnvSet->m_nGameInterface];
+			if (pHud != nullptr)
+			{
+				pHud->SetVisible(pHud->IsVisible());
+			}
+		}
+	}
+}
+
+void UIHudManager::_HideUnclaimedControls()
+{
+	for (size_t i = 0; i < m_unclaimedControls.size(); ++i)
+	{
+		if (m_unclaimedControls[i] != nullptr)
+		{
+			m_unclaimedControls[i]->EnableCtrl(false);
+		}
+	}
 }
 
 //OnEvent, OnProcess 이 함수를 사용하기에 ProcessGameEvent 함수는 사용 안 햇음.. 필요한 경우 사용하면 됨
@@ -520,6 +625,7 @@ void UIHudManager::Show()
 		}
 	};
 	std::for_each(m_hudContextList.begin(), m_hudContextList.end(), Fn());
+	_HideUnclaimedControls();
 	is_block_msg_by_visible = false;
 }
 
@@ -655,6 +761,7 @@ void UIHudManager::OnEvent(GAME_EVENT type, INT32 arg1, const i3::user_data& Use
 		}
 	};
 	std::for_each(m_hudContextList.begin(), m_hudContextList.end(), Fn(type, arg1, UserData));
+	_HideUnclaimedControls();
 }
 
 bool UIHudManager::OnRevive(i3RenderContext* pCtx)

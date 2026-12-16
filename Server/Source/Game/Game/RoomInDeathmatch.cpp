@@ -211,6 +211,30 @@ BOOL CRoomInDeathmatch::CheckRoundEnd(UINT32 ui32RTServer)
 	return TRUE;
 }
 
+BOOL CRoomInDeathmatch::CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam)
+{
+	UINT8 ui8EndKillIdx = m_pInfo->_InfoAdd._SubType & 0x0F;
+	UINT8 ui8EndTimeIdx = (m_pInfo->_InfoAdd._SubType & 0xF0) >> 4;
+
+	if (ui32RTServer >= m_pInfo->_ui32RTRoundStart &&
+	    (ui32RTServer - m_pInfo->_ui32RTRoundStart) > g_TeamTimeTable[ui8EndTimeIdx])
+	{
+		ui8OutEndType = MISSION_END_TIMEOUT;
+		ui8OutWinTeam = (UINT8)GetWinTeam();
+		return TRUE;
+	}
+
+	if (g_TeamKillCountTable[ui8EndKillIdx] <= m_pInfo->_aTeamScoreTotal[TEAM_RED].m_KillCount ||
+	    g_TeamKillCountTable[ui8EndKillIdx] <= m_pInfo->_aTeamScoreTotal[TEAM_BLUE].m_KillCount)
+	{
+		ui8OutEndType = MISSION_END_MAX_KILL;
+		ui8OutWinTeam = (UINT8)GetWinTeam();
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
 BOOL CRoomInDeathmatch::CheckMatchEnd()
 {
 	if ((UINT32)(m_pInfo->_InfoAdd._NowRoundCount) >= m_ui32RoundCount) return TRUE;

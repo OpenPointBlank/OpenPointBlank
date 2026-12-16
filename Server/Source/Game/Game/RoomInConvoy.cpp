@@ -5,6 +5,7 @@ I3_CLASS_INSTANCE(CRoomInConvoy, CRoomBase);
 
 CRoomInConvoy::CRoomInConvoy()
 {
+	m_bRoundTouchDown = FALSE;
 }
 
 CRoomInConvoy::~CRoomInConvoy()
@@ -160,6 +161,7 @@ void CRoomInConvoy::SetMatchStart()
 
 void CRoomInConvoy::SetRoundStart()
 {
+	m_bRoundTouchDown = FALSE;
 }
 
 BOOL CRoomInConvoy::CheckRoundEnd(UINT32 ui32RTServer)
@@ -176,6 +178,44 @@ BOOL CRoomInConvoy::CheckRoundEnd(UINT32 ui32RTServer)
 	}
 
 	return TRUE;
+}
+
+BOOL CRoomInConvoy::CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam)
+{
+	UINT8 ui8EndTimeIdx = (m_pInfo->_InfoAdd._SubType & 0xF0) >> 4;
+	UINT32 ui32NowTime = (ui32RTServer >= m_pInfo->_ui32RTRoundStart) ? (ui32RTServer - m_pInfo->_ui32RTRoundStart) : 0;
+
+	if (ui32NowTime > g_TeamTimeTable[ui8EndTimeIdx])
+	{
+		ui8OutEndType = MISSION_END_TIMEOUT;
+		ui8OutWinTeam = TEAM_BLUE_WIN;
+		return TRUE;
+	}
+
+	if (ui32NowTime < 5) return FALSE;
+
+	if (m_bRoundTouchDown)
+	{
+		ui8OutEndType = MISSION_END_USURPATION;
+		ui8OutWinTeam = TEAM_RED_WIN;
+		return TRUE;
+	}
+
+	switch (GetAllDeathTeamRoles())
+	{
+	case TEAM_BOTH:
+	case TEAM_RED:
+		ui8OutEndType = MISSION_END_ALLDEATH;
+		ui8OutWinTeam = TEAM_BLUE_WIN;
+		return TRUE;
+
+	case TEAM_BLUE:
+		ui8OutEndType = MISSION_END_ALLDEATH;
+		ui8OutWinTeam = TEAM_RED_WIN;
+		return TRUE;
+	}
+
+	return FALSE;
 }
 
 BOOL CRoomInConvoy::CheckMatchEnd()
@@ -275,6 +315,7 @@ BOOL CRoomInConvoy::MissionTouchDown(CUserSession* pSession, INT32 i32SlotIdx, U
 	if ((0 > i32SlotIdx) || (SLOT_MAX_COUNT <= i32SlotIdx)) return FALSE;
 
 	++m_ui8AccTouchDownCount[i32SlotIdx];
+	m_bRoundTouchDown = TRUE;
 
 	// 클라이언트팀 요청으로 막습니다.
 	INT16 i16TouchDownCount = m_ui8AccTouchDownCount[i32SlotIdx];

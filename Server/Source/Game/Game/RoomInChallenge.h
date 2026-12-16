@@ -5,33 +5,35 @@
 
 class CRoomInChallenge : public CRoomBase
 {
-	I3_CLASS_DEFINE( CRoomInChallenge );
+	I3_CLASS_DEFINE(CRoomInChallenge);
 
 protected:
-
 public:
 	CRoomInChallenge();
 	virtual ~CRoomInChallenge();
 
-	virtual BOOL			OnCreate( TYPE_ROOM_INFO* pRoomInfo );
-	void					OnDestroy();
+	virtual BOOL OnCreate(TYPE_ROOM_INFO* pRoomInfo);
+	void OnDestroy();
 
-	virtual BOOL			SetRoomOption( UINT32 ui32StageID );
-	
-	virtual BOOL			CheckRoundEnd( UINT32 ui32RTServer );
-	virtual BOOL			CheckMatchEnd();
+	virtual BOOL SetRoomOption(UINT32 ui32StageID);
 
-	virtual INT32			GetWinTeam();
+	virtual BOOL CheckRoundEnd(UINT32 ui32RTServer);
+	virtual BOOL CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam);
+	virtual BOOL CheckMatchEnd();
 
-	virtual void			GetBasicExpPoint( INT32 i32Win, TYPE_ROOM_GET_EXPPOINT_V1* pstGetExpPoint );
+	virtual INT32 GetWinTeam();
 
-	virtual REAL32			GetSubPercentOfUnusualEnd( INT32 i32Win );
+	virtual void GetBasicExpPoint(INT32 i32Win, TYPE_ROOM_GET_EXPPOINT_V1* pstGetExpPoint);
 
-	virtual	UINT16			GetMatchEndExp(INT32 i32Win, INT32 i32SlotIdx, UINT16 ui16AccExp, REAL32 r32AdjustPercent, REAL32 r32AsymPercent, BOOL bNormalEnd, UINT32 ui32RTBattle);
+	virtual REAL32 GetSubPercentOfUnusualEnd(INT32 i32Win);
 
-	virtual BOOL			CheckVoteTime( UINT32 ui32ServerTime );
+	virtual UINT16 GetMatchEndExp(INT32 i32Win, INT32 i32SlotIdx, UINT16 ui16AccExp, REAL32 r32AdjustPercent,
+	                              REAL32 r32AsymPercent, BOOL bNormalEnd, UINT32 ui32RTBattle);
 
-	virtual void			AddStartBattlePacket( PACKET_BATTLE_STARTBATTLE_ACK* pPacket, CUserSession * pSession, UINT32 ui32RTBattle );
+	virtual BOOL CheckVoteTime(UINT32 ui32ServerTime);
+
+	virtual void AddStartBattlePacket(PACKET_BATTLE_STARTBATTLE_ACK* pPacket, CUserSession* pSession,
+	                                  UINT32 ui32RTBattle);
 };
 
 #endif

@@ -782,3 +782,62 @@ UINT8 CRoomBase::GetWinTeamCurRound(UINT8 ui8WinTeam)
 	}
 	return ui8WinTeam;
 }
+
+TEAM_TYPE CRoomBase::GetAllDeathTeamRoles() const
+{
+	INT32 i32AtkParity = TEAM_RED;
+	if (GET_ROOM_INFO_ATK_DEF_AUTO_CHANGE(m_pInfo->_InfoBasic._InfoFlag) &&
+	    (UINT32)m_pInfo->_InfoAdd._NowRoundCount >= m_ui32RoundCount)
+	{
+		i32AtkParity = TEAM_BLUE;
+	}
+
+	INT32 i32AtkStartTotal = 0;
+	INT32 i32DefStartTotal = 0;
+	INT32 i32AtkAlive = 0;
+	INT32 i32DefAlive = 0;
+
+	for (INT32 i = 0; i < SLOT_MAX_COUNT; i++)
+	{
+		if (0 == (m_pInfo->_ui16RoundStartUser & (0x01 << i))) continue;
+
+		BOOL bAlive =
+		    (SLOT_STATE_BATTLE == m_pInfo->_aSlotInfo[i]._State) && (0 == (m_pInfo->_ui16RoundDeathUser & (0x01 << i)));
+
+		if ((i % TEAM_COUNT) == i32AtkParity)
+		{
+			i32AtkStartTotal++;
+			if (bAlive) i32AtkAlive++;
+		}
+		else
+		{
+			i32DefStartTotal++;
+			if (bAlive) i32DefAlive++;
+		}
+	}
+
+	if (0 == i32AtkStartTotal || 0 == i32DefStartTotal)
+	{
+		return TEAM_NONE;
+	}
+
+	if (0 == i32AtkAlive && 0 == i32DefAlive) return TEAM_BOTH;
+	if (0 == i32AtkAlive) return TEAM_RED;
+	if (0 == i32DefAlive) return TEAM_BLUE;
+
+	return TEAM_NONE;
+}
+
+BOOL CRoomBase::CheckRoundEndCondition(UINT32 ui32RTServer, UINT8& ui8OutEndType, UINT8& ui8OutWinTeam)
+{
+	UINT8 ui8EndTimeIdx = (m_pInfo->_InfoAdd._SubType & 0xF0) >> 4;
+	if (ui32RTServer >= m_pInfo->_ui32RTRoundStart &&
+	    (ui32RTServer - m_pInfo->_ui32RTRoundStart) > g_TeamTimeTable[ui8EndTimeIdx])
+	{
+		ui8OutEndType = MISSION_END_TIMEOUT;
+		ui8OutWinTeam = TEAM_DRAW;
+		return TRUE;
+	}
+
+	return FALSE;
+}
